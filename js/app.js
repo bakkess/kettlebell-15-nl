@@ -529,11 +529,11 @@ function renderHome() {
   }
 
   el("screen-home").innerHTML = `
+    <div class="brandbar">
+      <span class="brand">Kettlebell 15</span>
+      <button class="icon-btn" data-action="open-settings" aria-label="Instellingen">${ICONS.gear}</button>
+    </div>
     <header>
-      <div class="brandbar">
-        <span class="brand">Kettlebell 15</span>
-        <button class="icon-btn" data-action="open-settings" aria-label="Instellingen">${ICONS.gear}</button>
-      </div>
       <p class="dateline">${dateLabel} · Rotatieweek ${wIdx + 1} (${wIdx === 0 ? "A–B–A" : "B–A–B"})</p>
     </header>
 
