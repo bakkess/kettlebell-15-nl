@@ -1,8 +1,8 @@
 {
-  "name": "Kettlebell 15 — 15-Minuten-Trainingsplan",
+  "name": "Kettlebell 15 — trainingsplan van 15 minuten",
   "short_name": "Kettlebell 15",
-  "description": "Dein 15-Minuten-Kettlebell-Plan für Muskelaufbau: Workout A (Kraft) und Workout B (Conditioning) im Wechsel — Mo, Mi, Fr.",
-  "lang": "de",
+  "description": "Je kettlebellplan van 15 minuten voor spieropbouw: workout A (kracht) en workout B (conditie) om en om, op ma, wo en vr.",
+  "lang": "nl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

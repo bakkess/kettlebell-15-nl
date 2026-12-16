@@ -1,11 +1,12 @@
 /* ============================================================
-   Kettlebell 15 — App-Logik
-   Programm nach George Thomas: „The Only 15 Minute Kettlebell
+   Kettlebell 15 — app-logica (Nederlandse versie)
+   Programma van George Thomas: „The Only 15 Minute Kettlebell
    Plan You Need For 2026" (https://www.youtube.com/watch?v=_OGfNfb8Gcg)
+   Gebaseerd op github.com/tho19b-oss/kettlebell-15, vertaald naar het Nederlands.
 
-   - 2-Wochen-Rotation: Wo. 1 = A(Mo) B(Mi) A(Fr), Wo. 2 = B A B
-   - Workout A: Kraft — Zirkel ×3 (Front Squat, Clean & Press, Row), 90 s Pause
-   - Workout B: Conditioning — Swings + Thrusters als EMOM oder Intervalle
+   - Rotatie van 2 weken: wk 1 = A(ma) B(wo) A(vr), wk 2 = B A B
+   - Workout A: kracht — circuit ×3 (front squat, clean & press, row), 90 s rust
+   - Workout B: conditie — swings + thrusters als EMOM of intervallen
    ============================================================ */
 
 "use strict";
@@ -15,120 +16,120 @@
 const EXERCISES = {
   fs: {
     name: "Front Squat",
-    de: "Frontkniebeuge",
-    muscles: "Beine, Gesäß, Core",
+    de: "Kniebuiging met de kettlebells voor de borst",
+    muscles: "Benen, billen, core",
     video: "videos/front-squat.mp4",
     oneBell: {
       name: "Goblet Squat",
-      sub: "Die Kettlebell mit beiden Händen vor der Brust halten",
+      sub: "Houd de kettlebell met beide handen voor je borst",
       perSide: false,
       video: "videos/goblet-squat.mp4",
       tips: [
-        "Kettlebell an den Griffhörnern greifen und eng vor der Brust halten",
-        "Brust aufrecht, Core fest. In der Hocke wandern die Ellbogen zwischen die Knie",
-        "Tief hocken, bis die Oberschenkel waagerecht sind, Fersen bleiben am Boden",
-        "Aus den Fersen kraftvoll wieder hochdrücken",
+        "Pak de kettlebell aan de zijkanten van het handvat en houd hem dicht tegen je borst",
+        "Borst omhoog, core aangespannen. Onderin de squat komen je ellebogen tussen je knieën",
+        "Zak diep, tot je bovenbenen horizontaal zijn, hielen blijven op de grond",
+        "Duw je vanuit je hielen krachtig weer omhoog",
       ],
     },
     tips: [
-      "Kettlebells in der Rack-Position an Brust/Unterarm ablegen, Ellbogen eng",
-      "Brust aufrecht, Core fest, tief hocken, Fersen bleiben am Boden",
-      "Aus den Fersen kraftvoll wieder hochdrücken",
+      "Kettlebells in de rackpositie tegen borst en onderarm, ellebogen dicht bij je lichaam",
+      "Borst omhoog, core aangespannen, diep zakken, hielen blijven op de grond",
+      "Duw je vanuit je hielen krachtig weer omhoog",
     ],
   },
   cp: {
     name: "Clean & Press",
-    de: "Umsetzen & Über-Kopf-Drücken",
-    muscles: "Schultern, Trizeps, Rücken, Beine",
+    de: "Naar de schouder brengen en boven je hoofd drukken",
+    muscles: "Schouders, triceps, rug, benen",
     video: "videos/clean-press.mp4",
     oneBell: {
-      name: "Clean & Press einarmig",
-      sub: "Seite bei jeder Runde oder Wiederholung wechseln",
+      name: "Clean & press eenarmig",
+      sub: "Wissel van kant per ronde of per herhaling",
       perSide: true,
       video: "videos/clean-press-1kb.mp4",
       tips: [
-        "Clean: Kettlebell mit Hüftschwung in die Rack-Position bringen. Sie soll sanft am Unterarm landen",
-        "Press: Körperspannung aufbauen und kontrolliert über Kopf drücken. Der Oberkörper kippt nicht zur Seite",
-        "Freie Hand zur Balance seitlich ausstrecken, Handgelenk der Arbeitshand gerade halten",
-        "Seite wechseln: beide Arme gleich oft, die Wiederholungen gelten je Seite",
+        "Clean: breng de kettlebell met een heupzwaai naar de rackpositie. Hij moet zacht op je onderarm landen",
+        "Press: zet je lichaam onder spanning en druk gecontroleerd boven je hoofd. Je bovenlichaam kantelt niet opzij",
+        "Strek je vrije hand opzij voor balans, houd de pols van je werkhand recht",
+        "Wissel van kant: beide armen even vaak, de herhalingen gelden per kant",
       ],
     },
     tips: [
-      "Clean: Kettlebell mit Hüftschwung in die Rack-Position bringen. Sie soll sanft am Unterarm landen",
-      "Handgelenk gerade halten, nicht abknicken",
-      "Press: Körperspannung aufbauen und kontrolliert über Kopf drücken, langsam absenken",
+      "Clean: breng de kettlebell met een heupzwaai naar de rackpositie. Hij moet zacht op je onderarm landen",
+      "Houd je pols recht, niet laten knikken",
+      "Press: zet je lichaam onder spanning, druk gecontroleerd boven je hoofd en laat langzaam zakken",
     ],
   },
   row: {
     name: "Row",
-    de: "Vorgebeugtes Rudern",
-    muscles: "Oberer Rücken, Lat, Bizeps",
+    de: "Voorovergebogen roeien",
+    muscles: "Bovenrug, brede rugspier, biceps",
     video: "videos/row.mp4",
     oneBell: {
-      name: "Rudern einarmig",
-      sub: "Freie Hand abstützen, Seite bei jeder Runde wechseln",
+      name: "Eenarmig roeien",
+      sub: "Steun met je vrije hand, wissel elke ronde van kant",
       perSide: true,
       video: "videos/row-1kb.mp4",
       tips: [
-        "Versetzter Stand: Fuß der freien Seite vorn, Hüfte nach hinten, Rücken gerade",
-        "Freie Hand auf dem vorderen Oberschenkel abstützen",
-        "Kettlebell Richtung Hüfte ziehen, Ellbogen nah am Körper. Der Oberkörper dreht nicht mit auf",
-        "Schulterblatt bewusst zusammenziehen, langsam absenken, dann Seite wechseln",
+        "Spreidstand: voet van je vrije kant naar voren, heupen naar achteren, rug recht",
+        "Steun met je vrije hand op je voorste bovenbeen",
+        "Trek de kettlebell richting je heup, elleboog dicht bij je lichaam. Je bovenlichaam draait niet mee",
+        "Trek je schouderblad bewust naar achteren, laat langzaam zakken en wissel dan van kant",
       ],
     },
     tips: [
-      "Hüfte nach hinten schieben, Rücken gerade: stabile Vorbeuge (Hip Hinge)",
-      "Kettlebell Richtung Bauchnabel ziehen, Ellbogen nah am Körper",
-      "Schulterblatt bewusst zusammenziehen, dann langsam absenken",
+      "Duw je heupen naar achteren, rug recht: stabiel voorover buigen (hip hinge)",
+      "Trek de kettlebell richting je navel, ellebogen dicht bij je lichaam",
+      "Trek je schouderbladen bewust naar elkaar toe en laat dan langzaam zakken",
     ],
   },
   swing: {
     name: "Swing",
-    de: "Kettlebell Swing",
-    muscles: "Gesäß, Beinbeuger, unterer Rücken: die gesamte hintere Kette",
+    de: "Kettlebell swing",
+    muscles: "Billen, hamstrings, onderrug: de hele achterkant van je lichaam",
     video: "videos/swing.mp4",
     oneBell: {
       name: "Swing",
-      sub: "Beidhändig schwingen, der Standard für den Einstieg",
+      sub: "Met twee handen zwaaien, de standaard om mee te beginnen",
       perSide: false,
       video: null,
     },
     tips: [
-      "Die Kraft kommt aus der Hüftstreckung, kein Squat, die Arme bleiben locker",
-      "Rücken immer gerade, Core fest, die Kettlebell schwingt bis ca. Brusthöhe",
-      "Einsteiger: leicht starten (6–8 kg) und langsam steigern, nicht hetzen!",
-      "Stärkt unteren Rücken & Gesäß und kann Rückenschmerzen vorbeugen",
+      "De kracht komt uit het strekken van je heupen, het is geen squat, je armen blijven ontspannen",
+      "Rug altijd recht, core aangespannen, de kettlebell zwaait tot ongeveer borsthoogte",
+      "Beginners: start licht (6–8 kg) en bouw langzaam op, niet haasten!",
+      "Versterkt onderrug en billen en kan rugpijn helpen voorkomen",
     ],
   },
   thruster: {
     name: "Thruster",
-    de: "Front Squat + Schulterdrücken in einer Bewegung",
-    muscles: "Ganzkörper: Beine, Schultern, Core + Herz-Kreislauf",
+    de: "Front squat + boven je hoofd drukken in één beweging",
+    muscles: "Hele lichaam: benen, schouders, core + hart en longen",
     video: "videos/thruster.mp4",
     oneBell: {
       name: "Goblet Thruster",
-      sub: "Beidhändig in der Goblet-Position vor der Brust",
+      sub: "Met twee handen in de gobletpositie voor je borst",
       perSide: false,
       video: "videos/goblet-thruster.mp4",
       tips: [
-        "Beide Hände an den Griffhörnern, Kettlebell eng vor der Brust, wie beim Goblet Squat",
-        "Aus der tiefen Hocke den Schwung direkt ins Über-Kopf-Drücken mitnehmen: eine fließende Bewegung",
-        "Oben Arme ganz strecken, Core fest, kein Hohlkreuz",
-        "Sehr fordernd: unbedingt leicht anfangen und langsam steigern",
+        "Beide handen aan de zijkanten van het handvat, kettlebell dicht tegen je borst, zoals bij de goblet squat",
+        "Neem de vaart vanuit de diepe squat direct mee in het drukken boven je hoofd: één vloeiende beweging",
+        "Bovenaan armen helemaal strekken, core aangespannen, geen holle rug",
+        "Erg zwaar: begin echt licht en bouw langzaam op",
       ],
     },
     tips: [
-      "Aus der tiefen Hocke den Schwung direkt ins Über-Kopf-Drücken mitnehmen",
-      "Eine flüssige Bewegung, nicht zwischendurch absetzen",
-      "Laut Video „die vielleicht beste Übung der Welt“: Kraft, Power, Balance, Mobilität und Cardio in einem",
-      "Sehr fordernd: unbedingt leicht anfangen und langsam steigern",
+      "Neem de vaart vanuit de diepe squat direct mee in het drukken boven je hoofd",
+      "Eén vloeiende beweging, niet halverwege stilstaan",
+      "Volgens de video „misschien wel de beste oefening ter wereld”: kracht, power, balans, mobiliteit en cardio in één",
+      "Erg zwaar: begin echt licht en bouw langzaam op",
     ],
   },
 };
 
 const WORKOUT_A = {
   key: "A",
-  focus: "Kraft",
+  focus: "Kracht",
   rounds: 3,
   restSec: 90,
   exercises: [
@@ -140,7 +141,7 @@ const WORKOUT_A = {
 
 const WORKOUT_B = {
   key: "B",
-  focus: "Conditioning & Power",
+  focus: "Conditie & power",
   emom: { minutes: 14, swingReps: "15–20", thrusterReps: "5–6" },
   interval: { rounds: 7, swingWork: 30, swingRest: 30, thrusterWork: 20, thrusterRest: 40, easierWork: 15, easierRest: 45 },
 };
@@ -241,18 +242,18 @@ function importDataPicker() {
       try { parsed = JSON.parse(reader.result); } catch (_) {}
       if (!parsed || !Array.isArray(parsed.history)) {
         showModal({
-          title: "Import fehlgeschlagen",
-          text: "Die Datei ist kein gültiges Kettlebell-15-Backup.",
+          title: "Importeren mislukt",
+          text: "Dit bestand is geen geldige Kettlebell 15-back-up.",
           actions: [{ label: "OK", cls: "btn--primary", fn: hideModal }],
         });
         return;
       }
       showModal({
-        title: "Backup importieren?",
-        text: `${parsed.history.length} Workouts aus dem Backup ersetzen deine aktuellen Daten (${state.history.length} Workouts).`,
+        title: "Back-up importeren?",
+        text: `${parsed.history.length} workouts uit de back-up vervangen je huidige gegevens (${state.history.length} workouts).`,
         actions: [
-          { label: "Abbrechen", cls: "btn--ghost", fn: hideModal },
-          { label: "Importieren", cls: "btn--primary", fn: () => { applyImport(parsed); hideModal(); } },
+          { label: "Annuleren", cls: "btn--ghost", fn: hideModal },
+          { label: "Importeren", cls: "btn--primary", fn: () => { applyImport(parsed); hideModal(); } },
         ],
       });
     };
@@ -324,7 +325,7 @@ function nextTrainingInfo(from) {
     const d = addDays(from, i);
     const w = workoutFor(d);
     if (w) {
-      const name = d.toLocaleDateString("de-DE", { weekday: "long" });
+      const name = d.toLocaleDateString("nl-NL", { weekday: "long" });
       return { day: name, workout: w };
     }
   }
@@ -384,7 +385,7 @@ function exFor(exId) {
       tips: base.oneBell.tips || base.tips,
     });
   }
-  return Object.assign({}, base, { sub: "Mit 2 Kettlebells ausführen", perSide: false });
+  return Object.assign({}, base, { sub: "Met 2 kettlebells uitvoeren", perSide: false });
 }
 
 /* Technik-Video als stummer Loop (verhält sich wie ein GIF, ist aber viel kleiner).
@@ -443,9 +444,9 @@ function renderHome() {
   const streak = calcStreak();
   const wIdx = weekIndexFor(today);
 
-  const dateLabel = today.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const dateLabel = today.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
 
-  const nextLine = (next) => next ? ` Nächstes Training: <strong>${next.day}, Workout ${next.workout}</strong>.` : "";
+  const nextLine = (next) => next ? ` Volgende training: <strong>${next.day}, workout ${next.workout}</strong>.` : "";
   const title = (t) => `<h1 class="today-title${t.length > 8 ? " today-title--long" : ""}">${t}</h1>`;
 
   let hero;
@@ -453,46 +454,46 @@ function renderHome() {
     const isA = todays === "A";
     const w = lastWeights(todays) || {};
     const rows = isA
-      ? WORKOUT_A.exercises.map((e) => ({ id: e.id, reps: e.reps, unit: exFor(e.id).perSide ? "je Seite" : "Wdh." }))
+      ? WORKOUT_A.exercises.map((e) => ({ id: e.id, reps: e.reps, unit: exFor(e.id).perSide ? "per kant" : "herh." }))
       : [
-          { id: "swing", reps: WORKOUT_B.emom.swingReps, unit: "Wdh. EMOM" },
-          { id: "thruster", reps: WORKOUT_B.emom.thrusterReps, unit: "Wdh. EMOM" },
+          { id: "swing", reps: WORKOUT_B.emom.swingReps, unit: "herh. EMOM" },
+          { id: "thruster", reps: WORKOUT_B.emom.thrusterReps, unit: "herh. EMOM" },
         ];
     hero = `
-      <section class="today" aria-label="Heutiges Workout">
-        ${title(isA ? "Kraft" : "Conditioning & Power")}
-        <p class="today-meta"><strong>Workout ${todays}</strong> · ${isA ? "3 Runden Zirkel, 90 s Pause" : "EMOM oder Intervalle"} · ca. 15 Min</p>
+      <section class="today" aria-label="Workout van vandaag">
+        ${title(isA ? "Kracht" : "Conditie & power")}
+        <p class="today-meta"><strong>Workout ${todays}</strong> · ${isA ? "3 rondes circuit, 90 s rust" : "EMOM of intervallen"} · ca. 15 min</p>
         ${bellList(rows, w)}
         <button class="btn btn--primary" data-action="start-workout" data-w="${todays}">${ICONS.play} Workout starten</button>
-        <button class="btn-link" data-action="choose-workout">Lieber tauschen? Workout wählen</button>
+        <button class="btn-link" data-action="choose-workout">Liever ruilen? Kies een workout</button>
       </section>`;
   } else if (todays && doneToday.length > 0) {
     // Falls getauscht wurde, das tatsächlich absolvierte Workout nennen
     const last = doneToday[doneToday.length - 1];
     const doneW = doneToday.some((h) => h.workout === todays) ? todays : last.workout;
     hero = `
-      <section class="today" aria-label="Heute erledigt">
-        ${title("Erledigt")}
-        <p class="today-meta">Workout ${doneW} ist im Kasten: ${last.minutes} Min.${nextLine(nextTrainingInfo(today))}</p>
+      <section class="today" aria-label="Vandaag gedaan">
+        ${title("Gedaan")}
+        <p class="today-meta">Workout ${doneW} zit erop: ${last.minutes} min.${nextLine(nextTrainingInfo(today))}</p>
         ${loggedList(last)}
-        <button class="btn btn--ghost" data-action="choose-workout">Extra-Workout starten</button>
+        <button class="btn btn--ghost" data-action="choose-workout">Extra workout starten</button>
       </section>`;
   } else {
     const extraDone = doneToday.length > 0;
     hero = `
-      <section class="today" aria-label="Ruhetag">
-        ${title(extraDone ? "Trotzdem trainiert" : "Erholung")}
+      <section class="today" aria-label="Rustdag">
+        ${title(extraDone ? "Toch getraind" : "Herstel")}
         <p class="today-meta">${extraDone
-          ? "Du hast heute freiwillig trainiert. Gönn deinen Muskeln jetzt die Pause."
-          : "Ruhetag. Muskeln wachsen in der Pause, das Video empfiehlt 24 bis 48 h zwischen den Workouts."}${nextLine(nextTrainingInfo(today))}</p>
+          ? "Je hebt vandaag vrijwillig getraind. Gun je spieren nu hun rust."
+          : "Rustdag. Spieren groeien in de rust, de video raadt 24 tot 48 uur tussen de workouts aan."}${nextLine(nextTrainingInfo(today))}</p>
         ${extraDone ? loggedList(doneToday[doneToday.length - 1]) : ""}
-        <button class="btn btn--ghost" data-action="choose-workout">Trotzdem trainieren</button>
+        <button class="btn btn--ghost" data-action="choose-workout">Toch trainen</button>
       </section>`;
   }
 
   /* Wochenstreifen: Balken in der Farbe des schwersten Gewichts des Tages */
   const mon = mondayOf(today);
-  const dows = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const dows = ["ma", "di", "wo", "do", "vr", "za", "zo"];
   let strip = "";
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i);
@@ -506,21 +507,21 @@ function renderHome() {
       cls = "wd--done";
       slot = ICONS.check;
       style = top ? ` style="--bar:${kgColor(top)}"` : ` style="--bar:var(--paint)"`;
-      label = `erledigt${top ? ", bis " + top + " kg" : ""}`;
+      label = `gedaan${top ? ", tot " + top + " kg" : ""}`;
     } else if (w) {
       // Vorschau: schwerstes Gewicht aus dem letzten Workout dieses Typs
       const planned = maxWeight({ weights: lastWeights(w) }) || DEFAULT_WEIGHT;
       cls = "wd--plan";
       slot = w;
       style = ` style="--bar:${kgColor(planned)}"`;
-      label = `Workout ${w}, geplant bis ${planned} kg`;
+      label = `Workout ${w}, gepland tot ${planned} kg`;
     } else {
       cls = "wd--rest";
       slot = "–";
-      label = "Ruhetag";
+      label = "Rustdag";
     }
     strip += `
-      <div class="wd ${cls}${isToday ? " wd--today" : ""}"${style} aria-label="${dows[i]} ${d.getDate()}.: ${label}${isToday ? ", heute" : ""}">
+      <div class="wd ${cls}${isToday ? " wd--today" : ""}"${style} aria-label="${dows[i]} ${d.getDate()}.: ${label}${isToday ? ", vandaag" : ""}">
         <span class="dow">${dows[i]}</span>
         <span class="dnum">${d.getDate()}</span>
         <span class="slot" aria-hidden="true">${slot}</span>
@@ -531,21 +532,21 @@ function renderHome() {
     <header>
       <div class="brandbar">
         <span class="brand">Kettlebell 15</span>
-        <button class="icon-btn" data-action="open-settings" aria-label="Einstellungen">${ICONS.gear}</button>
+        <button class="icon-btn" data-action="open-settings" aria-label="Instellingen">${ICONS.gear}</button>
       </div>
-      <p class="dateline">${dateLabel} · Rotations-Woche ${wIdx + 1} (${wIdx === 0 ? "A–B–A" : "B–A–B"})</p>
+      <p class="dateline">${dateLabel} · Rotatieweek ${wIdx + 1} (${wIdx === 0 ? "A–B–A" : "B–A–B"})</p>
     </header>
 
     ${hero}
 
-    <h2 class="section-title">Diese Woche <small>Mo · Mi · Fr</small></h2>
+    <h2 class="section-title">Deze week <small>ma · wo · vr</small></h2>
     <div class="weekstrip">${strip}</div>
 
-    <h2 class="section-title">Zahlen</h2>
+    <h2 class="section-title">Cijfers</h2>
     <div class="statline">
-      <div><div class="v">${streak}</div><div class="k">Serie</div></div>
+      <div><div class="v">${streak}</div><div class="k">Reeks</div></div>
       <div><div class="v">${state.history.length}</div><div class="k">Workouts</div></div>
-      <div><div class="v">${minutesThisWeek()}</div><div class="k">Min./Woche</div></div>
+      <div><div class="v">${minutesThisWeek()}</div><div class="k">Min./week</div></div>
     </div>
   `;
 }
@@ -591,28 +592,28 @@ function renderProgress() {
 
   let historyHtml;
   if (!state.history.length) {
-    historyHtml = `<div class="empty">Noch keine Workouts.<br>Starte heute, dein Verlauf erscheint hier.</div>`;
+    historyHtml = `<div class="empty">Nog geen workouts.<br>Begin vandaag, je geschiedenis verschijnt hier.</div>`;
   } else {
     historyHtml = state.history
       .map((h, idx) => ({ h, idx }))
       .reverse()
       .slice(0, 30)
       .map(({ h, idx }) => {
-        const d = parseISO(h.date).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
-        const modeLabel = h.mode === "emom" ? "EMOM" : h.mode === "interval" ? "Intervalle" : "Zirkel, 3 Runden";
-        const focus = h.workout === "A" ? "Kraft" : "Conditioning";
+        const d = parseISO(h.date).toLocaleDateString("nl-NL", { weekday: "short", day: "2-digit", month: "2-digit" });
+        const modeLabel = h.mode === "emom" ? "EMOM" : h.mode === "interval" ? "Intervallen" : "Circuit, 3 rondes";
+        const focus = h.workout === "A" ? "Kracht" : "Conditie";
         const kgs = h.weights
           ? Object.keys(h.weights).filter((id) => h.weights[id] != null).map((id) => kgDot(h.weights[id], "sm")).join("")
           : "";
         return `
-          <button class="history-item" data-action="history-entry" data-idx="${idx}" aria-label="Workout ${h.workout}, ${d}, ${h.minutes} Minuten. Antippen zum Löschen">
+          <button class="history-item" data-action="history-entry" data-idx="${idx}" aria-label="Workout ${h.workout}, ${d}, ${h.minutes} minuten. Tik om te verwijderen">
             <span class="h-icon">${h.workout}</span>
             <span class="grow">
               <span class="h-title">${focus}</span>
               <span class="h-sub">${d} · ${modeLabel}</span>
               ${kgs ? `<span class="h-kgs">${kgs}</span>` : ""}
             </span>
-            <span class="h-min">${h.minutes} Min<small>≈ ${kcalOf(h.minutes)} kcal</small></span>
+            <span class="h-min">${h.minutes} min<small>≈ ${kcalOf(h.minutes)} kcal</small></span>
           </button>`;
       })
       .join("");
@@ -621,31 +622,31 @@ function renderProgress() {
 
   el("screen-progress").innerHTML = `
     <header>
-      <h1 class="h-screen">Fortschritt</h1>
+      <h1 class="h-screen">Voortgang</h1>
     </header>
 
     <div class="chart-card mt-18">
       <div class="chart-head">
         ${lastW != null ? kgDot(lastW, "lg") : ""}
         <div>
-          <div class="chart-val">${lastW != null ? lastW + "<small>kg aktuell</small>" : "<small>Noch keine Daten</small>"}</div>
+          <div class="chart-val">${lastW != null ? lastW + "<small>kg nu</small>" : "<small>Nog geen gegevens</small>"}</div>
           <div class="chart-name">${exFor(ui.chartEx).name}</div>
         </div>
       </div>
-      <div class="chip-row" role="group" aria-label="Übung für die Kurve">${chips}</div>
+      <div class="chip-row" role="group" aria-label="Oefening voor de grafiek">${chips}</div>
       ${renderChart(points)}
     </div>
 
-    <p class="totals">Gesamt: <strong>${state.history.length}</strong> Workouts · <strong>${totalMin}</strong> Minuten · ≈ <strong>${kcalOf(totalMin)}</strong> kcal</p>
+    <p class="totals">Totaal: <strong>${state.history.length}</strong> workouts · <strong>${totalMin}</strong> minuten · ≈ <strong>${kcalOf(totalMin)}</strong> kcal</p>
 
-    <h2 class="section-title">Verlauf <small>Antippen zum Löschen</small></h2>
+    <h2 class="section-title">Geschiedenis <small>Tik om te verwijderen</small></h2>
     ${historyHtml}
   `;
 }
 
 function renderChart(points) {
   if (points.length === 0) {
-    return `<div class="empty small">Schließe ein Workout mit dieser Übung ab,<br>dann siehst du hier deine Gewichtskurve.</div>`;
+    return `<div class="empty small">Rond een workout met deze oefening af,<br>dan zie je hier hoe je gewicht verloopt.</div>`;
   }
 
   const W = 340, H = 176, padL = 30, padR = 14, padT = 36, padB = 24;
@@ -710,7 +711,7 @@ function renderChart(points) {
   points.forEach((p, i) => {
     if (!lblIdx.has(i)) return;
     const d = parseISO(p.date);
-    const lbl = String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + ".";
+    const lbl = String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0");
     const anchor = i === 0 ? "start" : i === lastI ? "end" : "middle";
     const lx = i === 0 ? padL - 8 : i === lastI ? W - padR + 6 : x(i);
     xLabels += `<text class="grid-label" x="${lx}" y="${H - 5}" text-anchor="${anchor}">${lbl}</text>`;
@@ -718,7 +719,7 @@ function renderChart(points) {
 
   return `
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img"
-      aria-label="Gewichtsverlauf: ${points.map((p) => p.w + " kg").join(", ")}">
+      aria-label="Verloop van het gewicht: ${points.map((p) => p.w + " kg").join(", ")}">
       ${grid}
       ${xLabels}
       ${steps}
@@ -739,8 +740,8 @@ function renderGuide() {
       // Hinweis auf die jeweils andere Equipment-Variante — entfällt,
       // wenn die Ausführung identisch ist (Swing)
       const alt = oneActive
-        ? (v.name === e.name ? "" : `Mit 2 Kettlebells: ${e.name}, beide Kettlebells gleichzeitig.`)
-        : `Mit 1 Kettlebell: ${e.oneBell.name}. ${e.oneBell.sub}.`;
+        ? (v.name === e.name ? "" : `Met 2 kettlebells: ${e.name}, met beide kettlebells tegelijk.`)
+        : `Met 1 kettlebell: ${e.oneBell.name}. ${e.oneBell.sub}.`;
       return `
         <div class="guide-card">
           <div class="row">
@@ -763,50 +764,50 @@ function renderGuide() {
 
   el("screen-guide").innerHTML = `
     <header>
-      <h1 class="h-screen">Das Programm</h1>
+      <h1 class="h-screen">Het programma</h1>
     </header>
 
     <div class="guide-card mt-18">
-      <h3>So funktioniert der Plan</h3>
+      <h3>Zo werkt het plan</h3>
       <ul>
-        <li><strong>Mo / Mi / Fr:</strong> 15 Minuten, zwei Workouts im Wechsel</li>
-        <li><strong>Workout A (Kraft):</strong> Zirkel ×3 aus ${WORKOUT_A.exercises.map((e) => exFor(e.id).name).join(", ")}, danach 90 s Pause</li>
-        <li><strong>Workout B (Conditioning):</strong> ${exFor("swing").name}s + ${exFor("thruster").name}s, als EMOM oder Intervalle</li>
-        <li><strong>2-Wochen-Rotation:</strong> Woche 1 = A·B·A, Woche 2 = B·A·B. So machst du jedes Workout 3× in 2 Wochen</li>
-        <li><strong>Di / Do / Sa / So sind Ruhetage:</strong> mind. 24 h, ideal 48 h Pause. Muskeln wachsen in der Erholung</li>
+        <li><strong>Ma / wo / vr:</strong> 15 minuten, twee workouts om en om</li>
+        <li><strong>Workout A (kracht):</strong> circuit ×3 van ${WORKOUT_A.exercises.map((e) => exFor(e.id).name).join(", ")}, daarna 90 s rust</li>
+        <li><strong>Workout B (conditie):</strong> ${exFor("swing").name}s + ${exFor("thruster").name}s, als EMOM of intervallen</li>
+        <li><strong>Rotatie van 2 weken:</strong> week 1 = A·B·A, week 2 = B·A·B. Zo doe je elke workout 3× in 2 weken</li>
+        <li><strong>Di / do / za / zo zijn rustdagen:</strong> minstens 24 uur, liefst 48 uur rust. Spieren groeien tijdens het herstel</li>
       </ul>
-      <a class="link-video" href="${VIDEO_URL}" target="_blank" rel="noopener">${ICONS.ext} Original-Video von George Thomas ansehen</a>
+      <a class="link-video" href="${VIDEO_URL}" target="_blank" rel="noopener">${ICONS.ext} Originele video van George Thomas bekijken</a>
     </div>
 
     <div class="guide-card">
-      <h3>Was du brauchst</h3>
+      <h3>Wat je nodig hebt</h3>
       <ul>
-        <li>1 Kettlebell reicht, ideal sind 2 (für Front Squat, Clean &amp; Press und Rows)</li>
-        <li>1 m² Platz: Küche, Wohnzimmer, Schlafzimmer</li>
-        <li>Nicht vor Glas oder dem Haustierbett trainieren</li>
+        <li>1 kettlebell is genoeg, 2 is ideaal (voor front squat, clean &amp; press en rows)</li>
+        <li>1 m² ruimte: keuken, woonkamer, slaapkamer</li>
+        <li>Niet trainen vlak bij glas of de mand van je huisdier</li>
       </ul>
     </div>
 
     <div class="guide-card">
-      <h3>Farbcode der Gewichte</h3>
-      <div class="g-sub">Jedes Gewicht in der App trägt die Farbe der Wettkampf-Kettlebell. Zwischengewichte (10, 14, 18 kg …) zeigen eine hellere Stufe der nächsten Farbe.</div>
+      <h3>Kleurcode van de gewichten</h3>
+      <div class="g-sub">Elk gewicht in de app heeft de kleur van de wedstrijdkettlebell. Tussengewichten (10, 14, 18 kg …) krijgen een lichtere tint van de volgende kleur.</div>
       <div class="kg-legend">${legend}</div>
     </div>
 
     <div class="guide-card">
-      <h3>Sicher Muskeln aufbauen</h3>
+      <h3>Veilig spieren opbouwen</h3>
       <ul>
-        <li><strong>Leicht starten:</strong> Einsteiger bei Swings mit 6–8 kg, lieber zu leicht als zu schwer</li>
-        <li><strong>Nicht hetzen:</strong> Wer zu schnell zu schwer trainiert, verletzt sich. Das sagt auch das Video</li>
-        <li><strong>Progression:</strong> Erst die Wiederholungen im Bereich ausreizen (z.&nbsp;B. 8 → 12), dann das Gewicht erhöhen und wieder unten im Bereich starten</li>
-        <li>Saubere Technik schlägt jedes Extra-Kilo</li>
+        <li><strong>Licht beginnen:</strong> beginners doen swings met 6–8 kg, liever te licht dan te zwaar</li>
+        <li><strong>Niet haasten:</strong> wie te snel te zwaar traint, raakt geblesseerd. Dat zegt de video ook</li>
+        <li><strong>Opbouw:</strong> eerst de herhalingen opbouwen tot de bovenkant van het bereik (bijv. 8 → 12), dan het gewicht verhogen en weer onderaan het bereik beginnen</li>
+        <li>Goede techniek is belangrijker dan elke extra kilo</li>
       </ul>
     </div>
 
-    <h2 class="section-title">Die 5 Übungen</h2>
+    <h2 class="section-title">De 5 oefeningen</h2>
     ${exCards}
 
-    <p class="foot">Kettlebell 15 · Programm nach George Thomas<br>Alle Daten bleiben lokal auf deinem Gerät.</p>
+    <p class="foot">Kettlebell 15 · Programma van George Thomas<br>Alle gegevens blijven op je eigen toestel.</p>
   `;
 }
 
@@ -816,13 +817,13 @@ function renderSettingsOverlay() {
   const wIdx = weekIndexFor(new Date());
 
   openOverlay(`
-    ${ovHead("Einstellungen")}
+    ${ovHead("Instellingen")}
     <div class="ov-body">
       <div class="settings">
         <div class="setting-row">
           <div class="grow">
             <div class="s-title">Kettlebells</div>
-            <div class="s-sub">Passt die Übungsvarianten an dein Equipment an</div>
+            <div class="s-sub">Past de oefeningen aan op wat je in huis hebt</div>
           </div>
           <div class="seg-control">
             <button class="${state.settings.bells === 1 ? "is-active" : ""}" data-action="set-bells" data-n="1" aria-pressed="${state.settings.bells === 1}">1</button>
@@ -831,41 +832,41 @@ function renderSettingsOverlay() {
         </div>
         <div class="setting-row">
           <div class="grow">
-            <div class="s-title">Sound</div>
-            <div class="s-sub">Beeps bei Phasenwechsel &amp; Countdown</div>
+            <div class="s-title">Geluid</div>
+            <div class="s-sub">Piepjes bij een nieuwe fase en bij het aftellen</div>
           </div>
-          <button class="switch ${state.settings.sound ? "is-on" : ""}" data-action="set-sound" role="switch" aria-checked="${state.settings.sound}" aria-label="Sound umschalten"></button>
+          <button class="switch ${state.settings.sound ? "is-on" : ""}" data-action="set-sound" role="switch" aria-checked="${state.settings.sound}" aria-label="Geluid aan of uit"></button>
         </div>
         <div class="setting-row">
           <div class="grow">
-            <div class="s-title">Rotations-Woche</div>
-            <div class="s-sub">Aktuell: Woche ${wIdx + 1} (${wIdx === 0 ? "A–B–A" : "B–A–B"})</div>
+            <div class="s-title">Rotatieweek</div>
+            <div class="s-sub">Nu: week ${wIdx + 1} (${wIdx === 0 ? "A–B–A" : "B–A–B"})</div>
           </div>
-          <button class="btn btn--ghost btn--small" data-action="cycle-swap">Tauschen</button>
+          <button class="btn btn--ghost btn--small" data-action="cycle-swap">Wisselen</button>
         </div>
         <div class="setting-row">
           <div class="grow">
-            <div class="s-title">Backup</div>
-            <div class="s-sub">Verlauf &amp; Einstellungen als Datei sichern</div>
+            <div class="s-title">Back-up</div>
+            <div class="s-sub">Geschiedenis en instellingen opslaan als bestand</div>
           </div>
-          <button class="btn btn--ghost btn--small" data-action="data-export">Export</button>
+          <button class="btn btn--ghost btn--small" data-action="data-export">Exporteren</button>
         </div>
         <div class="setting-row">
           <div class="grow">
-            <div class="s-title">Wiederherstellen</div>
-            <div class="s-sub">Backup-Datei importieren, ersetzt aktuelle Daten</div>
+            <div class="s-title">Terugzetten</div>
+            <div class="s-sub">Back-upbestand importeren, vervangt je huidige gegevens</div>
           </div>
-          <button class="btn btn--ghost btn--small" data-action="data-import">Import</button>
+          <button class="btn btn--ghost btn--small" data-action="data-import">Importeren</button>
         </div>
         <div class="setting-row">
           <div class="grow">
-            <div class="s-title">Daten</div>
-            <div class="s-sub">Verlauf &amp; Einstellungen löschen</div>
+            <div class="s-title">Gegevens</div>
+            <div class="s-sub">Geschiedenis en instellingen wissen</div>
           </div>
-          <button class="btn btn--danger-ghost btn--small" data-action="data-reset">Zurücksetzen</button>
+          <button class="btn btn--danger-ghost btn--small" data-action="data-reset">Wissen</button>
         </div>
       </div>
-      <p class="foot">Alle Daten bleiben lokal auf deinem Gerät.</p>
+      <p class="foot">Alle gegevens blijven op je eigen toestel.</p>
     </div>
   `, { keepScroll: true });
 }
@@ -922,7 +923,7 @@ function closeOverlay() {
 function ovHead(title, sub) {
   return `
     <div class="ov-head">
-      <button class="icon-btn" data-action="ov-close" aria-label="Schließen">${ICONS.x}</button>
+      <button class="icon-btn" data-action="ov-close" aria-label="Sluiten">${ICONS.x}</button>
       <div class="text-center">
         <div class="title">${title}</div>
         ${sub ? `<div class="sub">${sub}</div>` : ""}
@@ -978,12 +979,12 @@ function renderFlowA() {
       return `
         <div class="ex-card${f.done[e.id] ? " is-done" : ""}">
           <div class="ex-top">
-            <button class="check" data-action="a-check" data-ex="${e.id}" aria-pressed="${f.done[e.id]}" aria-label="${ex.name} abhaken">${ICONS.check}</button>
+            <button class="check" data-action="a-check" data-ex="${e.id}" aria-pressed="${f.done[e.id]}" aria-label="${ex.name} afvinken">${ICONS.check}</button>
             <div class="grow">
               <div class="ex-name">${ex.name}</div>
               <div class="ex-sub">${ex.sub}</div>
             </div>
-            <div class="ex-reps"><div class="n">${e.reps}</div><div class="l">${ex.perSide ? "je Seite" : "Wdh."}</div></div>
+            <div class="ex-reps"><div class="n">${e.reps}</div><div class="l">${ex.perSide ? "per kant" : "herh."}</div></div>
           </div>
           ${exVideo(e.id)}
           ${stepper("a", e.id, f.weights[e.id])}
@@ -992,15 +993,15 @@ function renderFlowA() {
     .join("");
 
   openOverlay(`
-    ${ovHead("Workout A · Kraft", `Runde ${f.round} von ${WORKOUT_A.rounds} · <span id="aElapsed">${elapsedA()}</span>`)}
+    ${ovHead("Workout A · kracht", `Ronde ${f.round} van ${WORKOUT_A.rounds} · <span id="aElapsed">${elapsedA()}</span>`)}
     <div class="ov-body">
       <div class="rounds">${segs}</div>
       ${cards}
-      <p class="foot">Alle 3 Übungen direkt nacheinander, dann 90 s Pause.</p>
+      <p class="foot">Alle 3 oefeningen direct achter elkaar, dan 90 s rust.</p>
     </div>
     <div class="ov-footer">
       <button class="btn btn--primary" data-action="a-round" ${allDone ? "" : "disabled"}>
-        ${f.round < WORKOUT_A.rounds ? "Runde fertig, 90 s Pause" : "Workout abschließen"}
+        ${f.round < WORKOUT_A.rounds ? "Ronde klaar, 90 s rust" : "Workout afronden"}
       </button>
     </div>
   `);
@@ -1011,9 +1012,9 @@ function stepper(flow, exId, kg) {
   const name = exFor(exId).name;
   return `
     <div class="stepper">
-      <button class="s-btn" data-action="w-step" data-flow="${flow}" data-ex="${exId}" data-d="-2" aria-label="${name}: 2 kg leichter">−</button>
+      <button class="s-btn" data-action="w-step" data-flow="${flow}" data-ex="${exId}" data-d="-2" aria-label="${name}: 2 kg lichter">−</button>
       <div class="s-val" aria-live="polite">${stepperVal(kg)}</div>
-      <button class="s-btn" data-action="w-step" data-flow="${flow}" data-ex="${exId}" data-d="2" aria-label="${name}: 2 kg schwerer">+</button>
+      <button class="s-btn" data-action="w-step" data-flow="${flow}" data-ex="${exId}" data-d="2" aria-label="${name}: 2 kg zwaarder">+</button>
     </div>`;
 }
 
@@ -1031,7 +1032,7 @@ function completeRoundA() {
       mode: "circuit",
       startTs: f.startTs,
       weights: Object.assign({}, f.weights),
-      title: "Workout A · Kraft",
+      title: "Workout A · kracht",
       cells: WORKOUT_A.exercises.map((e) => ({ v: f.weights[e.id] + " kg", k: exFor(e.id).name, kg: f.weights[e.id] })),
     });
   }
@@ -1040,7 +1041,7 @@ function completeRoundA() {
 function renderRestA() {
   const f = ui.flowA;
   openOverlay(`
-    ${ovHead("Pause", `Runde ${f.round} von ${WORKOUT_A.rounds} geschafft · <span id="aElapsed">${elapsedA()}</span>`)}
+    ${ovHead("Rust", `Ronde ${f.round} van ${WORKOUT_A.rounds} gedaan · <span id="aElapsed">${elapsedA()}</span>`)}
     <div class="timer-wrap">
       <div class="timer-ring is-rest" id="tRing">
         ${ringSvg()}
@@ -1049,18 +1050,18 @@ function renderRestA() {
         </div>
       </div>
       <div class="t-exercise">
-        <div class="name">Durchatmen</div>
-        <div class="target">Gleich geht's weiter mit Runde ${f.round + 1}</div>
+        <div class="name">Even op adem komen</div>
+        <div class="target">Zo meteen verder met ronde ${f.round + 1}</div>
       </div>
-      <div class="t-next">Als Nächstes: <strong>${WORKOUT_A.exercises.map((e) => exFor(e.id).name).join(" · ")}</strong></div>
+      <div class="t-next">Hierna: <strong>${WORKOUT_A.exercises.map((e) => exFor(e.id).name).join(" · ")}</strong></div>
       <div class="t-controls">
-        <button class="btn btn--ghost" data-action="rest-skip">Pause überspringen</button>
+        <button class="btn btn--ghost" data-action="rest-skip">Rust overslaan</button>
       </div>
     </div>
   `);
 
   KBTimer.start(
-    [{ seconds: WORKOUT_A.restSec, label: "Pause", type: "rest" }],
+    [{ seconds: WORKOUT_A.restSec, label: "Rust", type: "rest" }],
     {
       onTick: (p, i, left) => updateRing(p.seconds, left),
       onDone: () => advanceRoundA(),
@@ -1098,26 +1099,26 @@ function renderFlowBSelect() {
   const thEx = exFor("thruster");
 
   openOverlay(`
-    ${ovHead("Workout B · Conditioning", `${swEx.name}s + ${thEx.name}s`)}
+    ${ovHead("Workout B · conditie", `${swEx.name}s + ${thEx.name}s`)}
     <div class="ov-body">
       <button class="mode-card${f.mode === "emom" ? " is-selected" : ""}" data-action="b-mode" data-mode="emom" aria-pressed="${f.mode === "emom"}">
         <span class="radio"></span>
-        <span class="mc-title">EMOM · ${WORKOUT_B.emom.minutes} Min</span>
-        <span class="mc-text">„Every Minute On the Minute": Ungerade Minute → <strong>${WORKOUT_B.emom.swingReps} ${swEx.name}s</strong>, gerade Minute → <strong>${WORKOUT_B.emom.thrusterReps} ${thEx.name}s</strong>. Der Rest jeder Minute ist Pause.</span>
+        <span class="mc-title">EMOM · ${WORKOUT_B.emom.minutes} min</span>
+        <span class="mc-text">„Every Minute On the Minute”: oneven minuut → <strong>${WORKOUT_B.emom.swingReps} ${swEx.name}s</strong>, even minuut → <strong>${WORKOUT_B.emom.thrusterReps} ${thEx.name}s</strong>. De rest van elke minuut is rust.</span>
       </button>
       <button class="mode-card${f.mode === "interval" ? " is-selected" : ""}" data-action="b-mode" data-mode="interval" aria-pressed="${f.mode === "interval"}">
         <span class="radio"></span>
-        <span class="mc-title">Intervalle · ${iv.rounds} Runden</span>
-        <span class="mc-text">${iv.swingWork} s ${swEx.name}s → ${iv.swingRest} s Pause → ${f.easier ? iv.easierWork : iv.thrusterWork} s ${thEx.name}s → ${f.easier ? iv.easierRest : iv.thrusterRest} s Pause.</span>
+        <span class="mc-title">Intervallen · ${iv.rounds} rondes</span>
+        <span class="mc-text">${iv.swingWork} s ${swEx.name}s → ${iv.swingRest} s rust → ${f.easier ? iv.easierWork : iv.thrusterWork} s ${thEx.name}s → ${f.easier ? iv.easierRest : iv.thrusterRest} s rust.</span>
       </button>
       ${f.mode === "interval" ? `
         <div class="easier">
           <div class="setting-row">
             <div class="grow">
-              <div class="s-title">Leichter Modus</div>
-              <div class="s-sub">${thEx.name}s ${iv.easierWork} s Arbeit / ${iv.easierRest} s Pause, wenn ${iv.thrusterWork} s zu hart sind</div>
+              <div class="s-title">Lichtere versie</div>
+              <div class="s-sub">${thEx.name}s ${iv.easierWork} s werk / ${iv.easierRest} s rust, als ${iv.thrusterWork} s te zwaar is</div>
             </div>
-            <button class="switch ${f.easier ? "is-on" : ""}" data-action="b-easier" role="switch" aria-checked="${f.easier}" aria-label="Leichter Modus"></button>
+            <button class="switch ${f.easier ? "is-on" : ""}" data-action="b-easier" role="switch" aria-checked="${f.easier}" aria-label="Lichtere versie"></button>
           </div>
         </div>` : ""}
       <hr class="divider">
@@ -1167,9 +1168,9 @@ function buildPhasesB() {
         label: `Minute ${i}/${m.minutes}`,
         exName: isSwing ? swEx.name + "s" : thEx.name + "s",
         reps: isSwing ? m.swingReps : m.thrusterReps,
-        unit: "Wdh.",
-        hint: "Rest der Minute ist Pause",
-        next: i < m.minutes ? `${nextIsSwing ? swEx.name : thEx.name}s ${nextIsSwing ? m.swingReps : m.thrusterReps}` : "Fertig",
+        unit: "herh.",
+        hint: "De rest van de minuut is rust",
+        next: i < m.minutes ? `${nextIsSwing ? swEx.name : thEx.name}s ${nextIsSwing ? m.swingReps : m.thrusterReps}` : "Klaar",
         nextEx: i < m.minutes ? (nextIsSwing ? "swing" : "thruster") : null,
       });
     }
@@ -1177,26 +1178,26 @@ function buildPhasesB() {
     const iv = WORKOUT_B.interval;
     const tWork = f.easier ? iv.easierWork : iv.thrusterWork;
     const tRest = f.easier ? iv.easierRest : iv.thrusterRest;
-    const restHint = "Locker bleiben, Atmung kontrollieren";
+    const restHint = "Ontspannen, rustig ademhalen";
     for (let r = 1; r <= iv.rounds; r++) {
-      const label = `Runde ${r}/${iv.rounds}`;
+      const label = `Ronde ${r}/${iv.rounds}`;
       phases.push({
         seconds: iv.swingWork, type: "work", ex: "swing", label, exName: swEx.name + "s",
-        reps: `${iv.swingWork} s`, unit: "Vollgas",
-        next: `${iv.swingRest} s Pause`, nextEx: null,
+        reps: `${iv.swingWork} s`, unit: "vol gas",
+        next: `${iv.swingRest} s rust`, nextEx: null,
       });
       phases.push({
-        seconds: iv.swingRest, type: "rest", ex: null, label, exName: "Pause", hint: restHint,
+        seconds: iv.swingRest, type: "rest", ex: null, label, exName: "Rust", hint: restHint,
         next: `${thEx.name}s ${tWork} s`, nextEx: "thruster",
       });
       phases.push({
         seconds: tWork, type: "work", ex: "thruster", label, exName: thEx.name + "s",
-        reps: `${tWork} s`, unit: "Vollgas",
-        next: `${tRest} s Pause`, nextEx: null,
+        reps: `${tWork} s`, unit: "vol gas",
+        next: `${tRest} s rust`, nextEx: null,
       });
       phases.push({
-        seconds: tRest, type: "rest", ex: null, label, exName: "Pause", hint: restHint,
-        next: r < iv.rounds ? `${swEx.name}s ${iv.swingWork} s` : "Fertig",
+        seconds: tRest, type: "rest", ex: null, label, exName: "Rust", hint: restHint,
+        next: r < iv.rounds ? `${swEx.name}s ${iv.swingWork} s` : "Klaar",
         nextEx: r < iv.rounds ? "swing" : null,
       });
     }
@@ -1209,7 +1210,7 @@ function startTimerB() {
   // Dauer ab Timer-Start messen — Zeit auf dem Auswahl-Screen zählt nicht
   f.startTs = Date.now();
   const phases = buildPhasesB();
-  const modeLabel = f.mode === "emom" ? "EMOM" : "Intervalle";
+  const modeLabel = f.mode === "emom" ? "EMOM" : "Intervallen";
   const swEx = exFor("swing");
   const thEx = exFor("thruster");
 
@@ -1231,7 +1232,7 @@ function startTimerB() {
       <div class="t-next" id="tNext"></div>
       <video class="ex-video t-video" id="tVideo" muted loop playsinline preload="auto" hidden></video>
       <div class="t-controls">
-        <button class="btn btn--ghost" data-action="t-pause" id="tPauseBtn">${ICONS.pause} Pause</button>
+        <button class="btn btn--ghost" data-action="t-pause" id="tPauseBtn">${ICONS.pause} Pauze</button>
       </div>
     </div>
   `);
@@ -1244,7 +1245,7 @@ function startTimerB() {
       el("tReps").innerHTML = p.reps ? `${p.reps}<small>${p.unit}</small>` : "";
       el("tTarget").textContent = p.hint || "";
       el("tNext").innerHTML = p.next
-        ? `Danach: ${p.nextEx ? kgDot(f.weights[p.nextEx], "sm") : ""}<strong>${p.next}</strong>`
+        ? `Daarna: ${p.nextEx ? kgDot(f.weights[p.nextEx], "sm") : ""}<strong>${p.next}</strong>`
         : "";
       const ring = el("tRing");
       ring.classList.toggle("is-rest", p.type === "rest");
@@ -1274,7 +1275,7 @@ function startTimerB() {
         mode: f.mode,
         startTs: f.startTs,
         weights: Object.assign({}, f.weights),
-        title: "Workout B · " + (f.mode === "emom" ? "EMOM" : "Intervalle"),
+        title: "Workout B · " + (f.mode === "emom" ? "EMOM" : "Intervallen"),
         cells: [
           { v: f.weights.swing + " kg", k: swEx.name, kg: f.weights.swing },
           { v: f.weights.thruster + " kg", k: thEx.name, kg: f.weights.thruster },
@@ -1332,26 +1333,26 @@ function finishWorkout(opts) {
   };
 
   const cells = [
-    { v: minutes + " Min", k: "Dauer" },
+    { v: minutes + " min", k: "Duur" },
     { v: "≈ " + kcalOf(minutes), k: "kcal" },
     ...opts.cells,
   ];
 
   openOverlay(`
-    ${ovHead("Geschafft!", opts.title)}
+    ${ovHead("Gelukt!", opts.title)}
     <div class="ov-body">
       <div class="done-hero">
-        <h2>Workout ${opts.workout} fertig</h2>
+        <h2>Workout ${opts.workout} klaar</h2>
         <p>${opts.workout === "A"
-          ? "Kraft-Reiz gesetzt. Gönn dir jetzt Erholung und Protein."
-          : "Conditioning &amp; Power erledigt. Dein Herz hat heute gearbeitet."}</p>
+          ? "Je spieren zijn flink aan het werk gezet. Gun jezelf nu rust en eiwitten."
+          : "Conditie &amp; power gedaan. Je hart heeft vandaag hard gewerkt."}</p>
       </div>
       <div class="summary">
         ${cells.map((c) => `<div class="cell"><span class="k">${c.k}</span>${c.kg != null ? kgDot(c.kg, "md") : ""}<span class="v">${c.v}</span></div>`).join("")}
       </div>
     </div>
     <div class="ov-footer">
-      <button class="btn btn--primary" data-action="save-finish">${ICONS.check} Speichern &amp; fertig</button>
+      <button class="btn btn--primary" data-action="save-finish">${ICONS.check} Opslaan &amp; klaar</button>
     </div>
   `);
 }
@@ -1394,11 +1395,11 @@ function confirmAbort() {
   const timerRunning = KBTimer.isRunning();
   if (timerRunning) KBTimer.pause();
   showModal({
-    title: "Workout abbrechen?",
-    text: "Dein Fortschritt in diesem Workout geht verloren.",
+    title: "Workout stoppen?",
+    text: "Wat je in deze workout hebt gedaan, gaat verloren.",
     actions: [
-      { label: "Weiter trainieren", cls: "btn--primary", fn: () => { hideModal(); if (timerRunning) KBTimer.resume(); } },
-      { label: "Workout beenden", cls: "btn--danger-ghost", fn: () => { hideModal(); closeOverlay(); } },
+      { label: "Verder trainen", cls: "btn--primary", fn: () => { hideModal(); if (timerRunning) KBTimer.resume(); } },
+      { label: "Workout stoppen", cls: "btn--danger-ghost", fn: () => { hideModal(); closeOverlay(); } },
     ],
   });
 }
@@ -1407,11 +1408,11 @@ function confirmAbort() {
    nicht den Abbruch-Dialog zeigen, sondern Speichern anbieten */
 function confirmDiscardFinished() {
   showModal({
-    title: "Workout speichern?",
-    text: "Dein Workout ist abgeschlossen, aber noch nicht gespeichert.",
+    title: "Workout opslaan?",
+    text: "Je workout is klaar, maar nog niet opgeslagen.",
     actions: [
-      { label: "Speichern & fertig", cls: "btn--primary", fn: () => { hideModal(); saveFinish(); } },
-      { label: "Verwerfen", cls: "btn--danger-ghost", fn: () => { hideModal(); closeOverlay(); switchTab("home"); } },
+      { label: "Opslaan & klaar", cls: "btn--primary", fn: () => { hideModal(); saveFinish(); } },
+      { label: "Weggooien", cls: "btn--danger-ghost", fn: () => { hideModal(); closeOverlay(); switchTab("home"); } },
     ],
   });
 }
@@ -1425,12 +1426,12 @@ function requestCloseOverlay() {
 
 function chooseWorkoutModal() {
   showModal({
-    title: "Workout wählen",
-    text: "Welches Workout willst du machen?",
+    title: "Kies een workout",
+    text: "Welke workout wil je doen?",
     actions: [
-      { label: "Workout A · Kraft", cls: "btn--primary", fn: () => { hideModal(); startFlowA(); } },
-      { label: "Workout B · Conditioning", cls: "btn--blue", fn: () => { hideModal(); startFlowB(); } },
-      { label: "Abbrechen", cls: "btn--ghost", fn: hideModal },
+      { label: "Workout A · kracht", cls: "btn--primary", fn: () => { hideModal(); startFlowA(); } },
+      { label: "Workout B · conditie", cls: "btn--blue", fn: () => { hideModal(); startFlowB(); } },
+      { label: "Annuleren", cls: "btn--ghost", fn: hideModal },
     ],
   });
 }
@@ -1514,10 +1515,10 @@ document.addEventListener("click", (ev) => {
       const btn = el("tPauseBtn");
       if (KBTimer.isPaused()) {
         KBTimer.resume();
-        btn.innerHTML = ICONS.pause + " Pause";
+        btn.innerHTML = ICONS.pause + " Pauze";
       } else {
         KBTimer.pause();
-        btn.innerHTML = ICONS.play + " Weiter";
+        btn.innerHTML = ICONS.play + " Verder";
       }
       break;
     }
@@ -1535,14 +1536,14 @@ document.addEventListener("click", (ev) => {
       const idx = Number(t.dataset.idx);
       const h = state.history[idx];
       if (!h) break;
-      const d = parseISO(h.date).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+      const d = parseISO(h.date).toLocaleDateString("nl-NL", { weekday: "short", day: "2-digit", month: "2-digit" });
       showModal({
         title: `Workout ${h.workout} · ${d}`,
-        text: `${h.minutes} Min · ≈ ${kcalOf(h.minutes)} kcal. Eintrag löschen?`,
+        text: `${h.minutes} min · ≈ ${kcalOf(h.minutes)} kcal. Deze workout verwijderen?`,
         actions: [
-          { label: "Behalten", cls: "btn--primary", fn: hideModal },
+          { label: "Bewaren", cls: "btn--primary", fn: hideModal },
           {
-            label: "Eintrag löschen",
+            label: "Verwijderen",
             cls: "btn--danger-ghost",
             fn: () => {
               state.history.splice(idx, 1);
@@ -1589,12 +1590,12 @@ document.addEventListener("click", (ev) => {
       break;
     case "data-reset":
       showModal({
-        title: "Alles zurücksetzen?",
-        text: "Dein gesamter Verlauf und alle Einstellungen werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+        title: "Alles wissen?",
+        text: "Je hele geschiedenis en alle instellingen worden gewist. Dit kun je niet ongedaan maken.",
         actions: [
-          { label: "Behalten", cls: "btn--primary", fn: hideModal },
+          { label: "Bewaren", cls: "btn--primary", fn: hideModal },
           {
-            label: "Ja, alles löschen",
+            label: "Ja, alles wissen",
             cls: "btn--danger-ghost",
             fn: () => {
               localStorage.removeItem(STORE_KEY);
