@@ -867,8 +867,15 @@ function renderSettingsOverlay() {
         </div>
       </div>
       <p class="foot">Alle gegevens blijven op je eigen toestel.</p>
+      <p class="foot" style="opacity:.5;font-size:11px">${viewportLine()}</p>
     </div>
   `, { keepScroll: true });
+}
+
+/* Kleine regel met schermmaten, handig om weergaveproblemen op te lossen */
+function viewportLine() {
+  const v = window.KB_VIEWPORT || {};
+  return `Scherm ${v.screenH} · webvlak ${v.innerH} · boven ${v.sat} · onder ${v.sab} · ${v.standalone ? "app" : "browser"}${v.short ? " · kort" : ""}`;
 }
 
 /* ---------------- Tabs ---------------- */
@@ -1662,12 +1669,14 @@ function fixIosViewport() {
   probe.remove();
   const portraitH = Math.max(screen.width, screen.height);
   const info = { ios, standalone, innerH: window.innerHeight, screenH: portraitH, vvH: window.visualViewport ? Math.round(window.visualViewport.height) : null, sat, sab };
-  if (ios && standalone) {
-    if (window.innerHeight < portraitH - 1) root.style.setProperty("--app-h", portraitH + "px");
-    else root.style.removeProperty("--app-h");
-    // iPhones met home-balk (schermhoogte 812 of meer) hebben onderin 34 pt nodig
-    if (sab === 0 && portraitH >= 812) root.style.setProperty("--sab", "34px");
-  }
+  // Is het webvlak korter dan het scherm, dan houdt iOS de onderrand (home-balk)
+  // zelf vrij en tekent het daar niets. Dan geen extra ruimte onderin
+  // reserveren, anders valt de tekst van de tabbalk weg.
+  const short = ios && standalone && window.innerHeight < portraitH - 20;
+  if (short) root.style.setProperty("--sab", "0px");
+  else root.style.removeProperty("--sab");
+  info.short = short;
+  window.KB_VIEWPORT = info;
   if (/[?&]debug/.test(location.search)) {
     let box = document.getElementById("vpDebug");
     if (!box) {

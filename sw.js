@@ -1,6 +1,6 @@
 /* Kettlebell 15 — Service Worker (Cache-First für eigene Assets) */
 
-const CACHE = "kb15-nl-v3";
+const CACHE = "kb15-nl-v4";
 
 const ASSETS = [
   "./",
