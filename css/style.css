@@ -14,6 +14,11 @@
 @font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url("../fonts/barlow-condensed-800.woff2") format("woff2"); }
 
 :root {
+  /* Veilige randen (notch, home-balk). app.js corrigeert deze op iOS
+     als het beginscherm-webapp verkeerde waarden doorgeeft. */
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+  --app-h: 100%;
   --iron: #2A2B2D;
   --plate: #343538;
   --plate-2: #3D3E42;
@@ -73,11 +78,14 @@ strong { font-weight: 700; color: var(--paint); }
   /* iPhone: vast aan de echte schermranden. 100dvh is in een webapp op het
      beginscherm van iOS niet betrouwbaar en liet een gat onder de tabbalk. */
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-h);
   margin: 0 auto;
   max-width: 430px;
   /* Niets onder de klok en de statusbalk laten scrollen */
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--sat);
   background: var(--iron);
   overflow: hidden;
   display: flex;
@@ -107,7 +115,7 @@ strong { font-weight: 700; color: var(--paint); }
 
 .screen {
   display: none;
-  padding: 0 20px calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px);
+  padding: 0 20px calc(var(--tabbar-h) + var(--sab) + 24px);
   animation: settle var(--dur) var(--ease);
 }
 .screen.is-active { display: block; }
@@ -348,7 +356,7 @@ strong { font-weight: 700; color: var(--paint); }
 .overlay {
   position: absolute;
   inset: 0;
-  top: env(safe-area-inset-top);
+  top: var(--sat);
   z-index: 30;
   background: var(--iron);
   display: flex;
@@ -375,13 +383,13 @@ strong { font-weight: 700; color: var(--paint); }
 .ov-body {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 20px calc(28px + env(safe-area-inset-bottom));
+  padding: 8px 20px calc(28px + var(--sab));
   scrollbar-width: none;
 }
 .ov-body::-webkit-scrollbar { display: none; }
 
 .ov-footer {
-  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  padding: 12px 20px calc(16px + var(--sab));
   border-top: 1px solid var(--line);
   background: var(--iron);
 }
@@ -492,7 +500,7 @@ strong { font-weight: 700; color: var(--paint); }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 4px 20px calc(20px + env(safe-area-inset-bottom));
+  padding: 4px 20px calc(20px + var(--sab));
   text-align: center;
 }
 
@@ -729,8 +737,8 @@ strong { font-weight: 700; color: var(--paint); }
   right: 0;
   bottom: 0;
   z-index: 20;
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--tabbar-h) + var(--sab));
+  padding-bottom: var(--sab);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: var(--sunk);

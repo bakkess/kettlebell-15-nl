@@ -1645,6 +1645,44 @@ document.addEventListener("keydown", (ev) => {
 
 /* ---------------- Init ---------------- */
 
+/* iOS-webapp op het beginscherm: iOS geeft daar soms een te korte
+   schermhoogte door (een balk van ongeveer de statusbalk + home-balk
+   bleef leeg onder de tabbalk). Dan nemen we de echte schermhoogte.
+   Met ?debug in de link verschijnen de gemeten waarden. */
+function fixIosViewport() {
+  const ios = /iPhone|iPod/.test(navigator.userAgent);
+  const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+  const root = document.documentElement;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+  document.body.appendChild(probe);
+  const cs = getComputedStyle(probe);
+  const sat = parseFloat(cs.paddingTop) || 0;
+  const sab = parseFloat(cs.paddingBottom) || 0;
+  probe.remove();
+  const portraitH = Math.max(screen.width, screen.height);
+  const info = { ios, standalone, innerH: window.innerHeight, screenH: portraitH, vvH: window.visualViewport ? Math.round(window.visualViewport.height) : null, sat, sab };
+  if (ios && standalone) {
+    if (window.innerHeight < portraitH - 1) root.style.setProperty("--app-h", portraitH + "px");
+    else root.style.removeProperty("--app-h");
+    // iPhones met home-balk (schermhoogte 812 of meer) hebben onderin 34 pt nodig
+    if (sab === 0 && portraitH >= 812) root.style.setProperty("--sab", "34px");
+  }
+  if (/[?&]debug/.test(location.search)) {
+    let box = document.getElementById("vpDebug");
+    if (!box) {
+      box = document.createElement("pre");
+      box.id = "vpDebug";
+      box.style.cssText = "position:fixed;left:8px;top:50%;z-index:99;margin:0;padding:8px;background:#000c;color:#0f0;font:12px/1.3 monospace;pointer-events:none";
+      document.body.appendChild(box);
+    }
+    box.textContent = JSON.stringify(info, null, 1);
+  }
+}
+fixIosViewport();
+window.addEventListener("resize", fixIosViewport);
+window.addEventListener("orientationchange", () => setTimeout(fixIosViewport, 300));
+
 loadState();
 renderHome();
 renderProgress();
