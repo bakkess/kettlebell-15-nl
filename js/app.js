@@ -1652,14 +1652,11 @@ document.addEventListener("keydown", (ev) => {
 
 /* ---------------- Init ---------------- */
 
-/* iOS-webapp op het beginscherm: iOS geeft daar soms een te korte
-   schermhoogte door (een balk van ongeveer de statusbalk + home-balk
-   bleef leeg onder de tabbalk). Dan nemen we de echte schermhoogte.
-   Met ?debug in de link verschijnen de gemeten waarden. */
+/* Meet de schermmaten (voor de regel onderaan Instellingen en ?debug).
+   De weergave zelf regelt CSS; dit past niets aan. */
 function fixIosViewport() {
   const ios = /iPhone|iPod/.test(navigator.userAgent);
   const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-  const root = document.documentElement;
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
   document.body.appendChild(probe);
@@ -1668,14 +1665,8 @@ function fixIosViewport() {
   const sab = parseFloat(cs.paddingBottom) || 0;
   probe.remove();
   const portraitH = Math.max(screen.width, screen.height);
-  const info = { ios, standalone, innerH: window.innerHeight, screenH: portraitH, vvH: window.visualViewport ? Math.round(window.visualViewport.height) : null, sat, sab };
-  // Is het webvlak korter dan het scherm, dan houdt iOS de onderrand (home-balk)
-  // zelf vrij en tekent het daar niets. Dan geen extra ruimte onderin
-  // reserveren, anders valt de tekst van de tabbalk weg.
-  const short = ios && standalone && window.innerHeight < portraitH - 20;
-  if (short) root.style.setProperty("--sab", "0px");
-  else root.style.removeProperty("--sab");
-  info.short = short;
+  const info = { ios, standalone, innerH: window.innerHeight, screenH: portraitH, sat, sab };
+  info.short = window.innerHeight < portraitH - 20;
   window.KB_VIEWPORT = info;
   if (/[?&]debug/.test(location.search)) {
     let box = document.getElementById("vpDebug");
