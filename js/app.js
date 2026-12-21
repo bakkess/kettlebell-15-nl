@@ -4,7 +4,8 @@
    Plan You Need For 2026" (https://www.youtube.com/watch?v=_OGfNfb8Gcg)
    Gebaseerd op github.com/tho19b-oss/kettlebell-15, vertaald naar het Nederlands.
 
-   - Rotatie van 2 weken: wk 1 = A(ma) B(wo) A(vr), wk 2 = B A B
+   - Rotatie van 2 weken: wk 1 = A B A, wk 2 = B A B (standaard ma/wo/vr,
+     maar de dagen mogen schuiven: zie "Flexibel weekschema")
    - Workout A: kracht — circuit ×3 (front squat, clean & press, row), 90 s rust
    - Workout B: conditie — swings + thrusters als EMOM of intervallen
    ============================================================ */
@@ -306,14 +307,64 @@ function weekIndexFor(date) {
   return ((w % 2) + 2) % 2;
 }
 
-/* 'A' | 'B' | null für ein Datum */
+/* ---------------- Flexibel weekschema ----------------
+   Elke week heeft 3 trainingen in een vaste volgorde (A·B·A of B·A·B).
+   Standaard vallen ze op ma / wo / vr, maar de volgorde telt, niet de dag:
+   train je op een andere dag, dan telt dat als de volgende training van de
+   week en schuiven de resterende trainingen naar de volgende geplande dagen.
+   Voorbeeld: ma getraind, di getraind → woensdag wordt rustdag, vrijdag blijft.
+   Een gemiste training schuift door naar de volgende geplande dag. */
+
+const SESSIONS_PER_WEEK = TRAINING_DAYS.length;
+
+/* Slots van de week rond `date`: [{ workout, date (ISO of null), status }]
+   status: "done" | "planned" (vandaag of later) | "open" (nog te doen, geen vaste dag meer)
+           | "missed" (week voorbij, niet gedaan) */
+function weekPlan(date) {
+  const mon = mondayOf(date);
+  const monIso = fmtISO(mon);
+  const todayIso = fmtISO(new Date());
+  const sunIso = fmtISO(addDays(mon, 6));
+  const seq = weekIndexFor(mon) === 0 ? ["A", "B", "A"] : ["B", "A", "B"];
+  const plannedDays = TRAINING_DAYS.map((dow) => fmtISO(addDays(mon, (dow + 6) % 7)));
+
+  // Dagen waarop getraind is (meerdere workouts op één dag tellen als één training)
+  const doneDays = [...new Set(state.history
+    .map((h) => h.date)
+    .filter((d) => d >= monIso && d <= sunIso && d <= todayIso))].sort();
+
+  const slots = [];
+  const k = Math.min(SESSIONS_PER_WEEK, doneDays.length);
+  for (let i = 0; i < k; i++) slots.push({ workout: seq[i], date: doneDays[i], status: "done" });
+
+  const lastDone = k ? doneDays[k - 1] : "";
+  if (sunIso < todayIso) {
+    // Week voorbij: wat niet gedaan is, is gemist
+    for (let i = k; i < SESSIONS_PER_WEEK; i++) slots.push({ workout: seq[i], date: null, status: "missed" });
+    return slots;
+  }
+  // Open trainingen gaan in volgorde naar de geplande dagen vanaf vandaag, ná de laatste training.
+  // Zijn er meer dagen dan open trainingen, dan vervallen de vroegste (zo vervangt di de wo).
+  // Past het niet meer (bijv. maandag gemist), dan blijft de laatste "open" zonder vaste dag.
+  const pending = SESSIONS_PER_WEEK - k;
+  const upcoming = plannedDays.filter((d) => d >= todayIso && d > lastDone).slice(-pending);
+  for (let i = k; i < SESSIONS_PER_WEEK; i++) {
+    const d = upcoming.shift();
+    slots.push({ workout: seq[i], date: d || null, status: d ? "planned" : "open" });
+  }
+  return slots;
+}
+
+/* 'A' | 'B' | null für ein Datum (gedaan of gepland) */
 function workoutFor(date) {
-  const dow = date.getDay();
-  if (!TRAINING_DAYS.includes(dow)) return null;
-  const w = weekIndexFor(date);
-  const week1 = { 1: "A", 3: "B", 5: "A" };
-  const week2 = { 1: "B", 3: "A", 5: "B" };
-  return (w === 0 ? week1 : week2)[dow];
+  const iso = fmtISO(date);
+  const slot = weekPlan(date).find((s) => s.date === iso);
+  return slot ? slot.workout : null;
+}
+
+/* Eerstvolgende open training van deze week (ook als die op een latere dag gepland staat) */
+function nextOpenSlot(date) {
+  return weekPlan(date).find((s) => s.status !== "done") || null;
 }
 
 function entriesOn(iso) {
@@ -332,16 +383,16 @@ function nextTrainingInfo(from) {
   return null;
 }
 
+/* Reeks: aantal trainingen op rij zonder een gemiste training */
 function calcStreak() {
   let streak = 0;
   const today = new Date();
-  for (let i = 0; i < 730; i++) {
-    const d = addDays(today, -i);
-    if (!TRAINING_DAYS.includes(d.getDay())) continue;
-    const done = entriesOn(fmtISO(d)).length > 0;
-    if (done) streak++;
-    else if (i === 0) continue; // heute noch offen → bricht den Streak nicht
-    else break;
+  for (let wk = 0; wk < 104; wk++) {
+    const slots = weekPlan(addDays(today, -7 * wk)).slice().reverse();
+    for (const s of slots) {
+      if (s.status === "done") streak++;
+      else if (s.status === "missed") return streak;
+    }
   }
   return streak;
 }
@@ -478,6 +529,19 @@ function renderHome() {
         ${loggedList(last)}
         <button class="btn btn--ghost" data-action="choose-workout">Extra workout starten</button>
       </section>`;
+  } else if (doneToday.length === 0 && nextOpenSlot(today)) {
+    // Geen geplande dag, maar er staat deze week nog een training open: vandaag doen mag
+    const open = nextOpenSlot(today);
+    const dayName = open.date ? parseISO(open.date).toLocaleDateString("nl-NL", { weekday: "long" }) : null;
+    hero = `
+      <section class="today" aria-label="Flexibele trainingsdag">
+        ${title(dayName ? "Vrije dag" : "Inhalen")}
+        <p class="today-meta">${dayName
+          ? `Komt vandaag beter uit? Doe <strong>workout ${open.workout}</strong> nu in plaats van ${dayName}. ${dayName[0].toUpperCase() + dayName.slice(1)} wordt dan een rustdag.`
+          : `Je hebt deze week nog <strong>workout ${open.workout}</strong> openstaan. Vandaag is een goed moment om hem in te halen.`}${dayName ? nextLine(nextTrainingInfo(today)).replace("Volgende training", "Anders is de volgende training") : ""}</p>
+        <button class="btn btn--primary" data-action="start-workout" data-w="${open.workout}">${ICONS.play} Workout ${open.workout} vandaag doen</button>
+        <button class="btn-link" data-action="choose-workout">Liever een andere workout kiezen</button>
+      </section>`;
   } else {
     const extraDone = doneToday.length > 0;
     hero = `
@@ -539,7 +603,7 @@ function renderHome() {
 
     ${hero}
 
-    <h2 class="section-title">Deze week <small>ma · wo · vr</small></h2>
+    <h2 class="section-title">Deze week <small>3 trainingen, standaard ma · wo · vr</small></h2>
     <div class="weekstrip">${strip}</div>
 
     <h2 class="section-title">Cijfers</h2>
@@ -770,11 +834,11 @@ function renderGuide() {
     <div class="guide-card mt-18">
       <h3>Zo werkt het plan</h3>
       <ul>
-        <li><strong>Ma / wo / vr:</strong> 15 minuten, twee workouts om en om</li>
+        <li><strong>3× per week, standaard ma / wo / vr:</strong> 15 minuten, twee workouts om en om. Komt een andere dag beter uit? Train gewoon, dan schuift de rest van de week mee</li>
         <li><strong>Workout A (kracht):</strong> circuit ×3 van ${WORKOUT_A.exercises.map((e) => exFor(e.id).name).join(", ")}, daarna 90 s rust</li>
         <li><strong>Workout B (conditie):</strong> ${exFor("swing").name}s + ${exFor("thruster").name}s, als EMOM of intervallen</li>
         <li><strong>Rotatie van 2 weken:</strong> week 1 = A·B·A, week 2 = B·A·B. Zo doe je elke workout 3× in 2 weken</li>
-        <li><strong>Di / do / za / zo zijn rustdagen:</strong> minstens 24 uur, liefst 48 uur rust. Spieren groeien tijdens het herstel</li>
+        <li><strong>Rust tussen de trainingen:</strong> minstens 24 uur, liefst 48 uur. Spieren groeien tijdens het herstel</li>
       </ul>
       <a class="link-video" href="${VIDEO_URL}" target="_blank" rel="noopener">${ICONS.ext} Originele video van George Thomas bekijken</a>
     </div>
