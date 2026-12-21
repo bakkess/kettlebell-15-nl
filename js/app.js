@@ -186,6 +186,8 @@ let state = {
   history: [],
 };
 
+let updateReady = false; // nieuwe versie klaar, herladen zodra er geen workout open is
+
 const ui = {
   tab: "home",
   chartEx: "cp",
@@ -989,6 +991,7 @@ function closeOverlay() {
   ui.flowA = null;
   ui.flowB = null;
   ui.pendingEntry = null;
+  if (updateReady) setTimeout(reloadIfIdle, 300);
 }
 
 function ovHead(title, sub) {
@@ -1753,6 +1756,23 @@ renderProgress();
 renderGuide();
 switchTab("home");
 
+/* Updates direct tonen: zodra een nieuwe versie klaarstaat, laadt de app zichzelf
+   opnieuw. Nooit midden in een workout of met een open venster: dan wacht hij
+   tot het venster dicht is. Bij terugkeren naar de app wordt op updates gecontroleerd. */
+function reloadIfIdle() {
+  if (updateReady && el("overlay").hidden) location.reload();
+}
+
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("./sw.js").then((reg) => {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) return; // eerste installatie: de pagina is al actueel
+    updateReady = true;
+    reloadIfIdle();
+  });
 }
