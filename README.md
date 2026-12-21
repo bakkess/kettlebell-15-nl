@@ -15,7 +15,9 @@ Alle eer voor de app gaat naar de oorspronkelijke maker. Alleen de teksten in de
 | **Vorm** | Circuit × 3 rondes, 90 s rust na elke ronde | EMOM (14 min) **of** intervallen (7 rondes) |
 | **Herhalingen** | 8–12 · 6–12 · 10–15 | EMOM: 15–20 swings / 5–6 thrusters |
 
-- **Trainingsdagen: ma / wo / vr**, met minstens 24 uur (liefst 48 uur) rust ertussen
+- **3 trainingen per week, standaard ma / wo / vr**, met minstens 24 uur (liefst 48 uur) rust ertussen.
+  Train je op een andere dag (bijv. dinsdag), dan telt dat als de volgende training van de week
+  en schuift de rest mee: woensdag wordt dan een rustdag.
 - **Rotatie van 2 weken:** week 1 = A·B·A, week 2 = B·A·B
 - Maar 1 kettlebell? Zet in de instellingen het aantal op 1. De app toont dan de varianten
   voor 1 kettlebell (goblet squat, eenarmig roeien, …)
