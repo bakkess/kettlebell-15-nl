@@ -186,6 +186,8 @@ let state = {
   history: [],
 };
 
+let updateReady = false; // nieuwe versie klaar, herladen zodra er geen workout open is
+
 const ui = {
   tab: "home",
   chartEx: "cp",
@@ -315,7 +317,41 @@ function weekIndexFor(date) {
    Voorbeeld: ma getraind, di getraind → woensdag wordt rustdag, vrijdag blijft.
    Een gemiste training schuift door naar de volgende geplande dag. */
 
-const SESSIONS_PER_WEEK = TRAINING_DAYS.length;
+const SESSIONS_PER_WEEK = 3;
+const DOW_SHORT = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0]; // ma … zo
+
+/* Vaste trainingsdagen (instelbaar), standaard ma / wo / vr */
+function standardDows() {
+  const d = state.settings.trainingDays;
+  return Array.isArray(d) && d.length === SESSIONS_PER_WEEK ? d : TRAINING_DAYS;
+}
+
+/* Geplande weekdagen voor één week: een aanpassing voor die week, anders de vaste dagen */
+function plannedDowsFor(monIso) {
+  const o = (state.settings.weekDays || {})[monIso];
+  return Array.isArray(o) && o.length === SESSIONS_PER_WEEK ? o : standardDows();
+}
+
+/* Verplaats in de week van `iso` de training van dag `fromIso` naar dag `toIso` */
+function moveTraining(fromIso, toIso) {
+  const monIso = fmtISO(mondayOf(parseISO(toIso)));
+  const dows = plannedDowsFor(monIso).filter((d) => d !== parseISO(fromIso).getDay());
+  dows.push(parseISO(toIso).getDay());
+  setWeekDows(monIso, dows);
+}
+
+function setWeekDows(monIso, dows) {
+  const wd = Object.assign({}, state.settings.weekDays || {});
+  const std = standardDows().slice().sort().join();
+  if (dows.slice().sort().join() === std) delete wd[monIso];
+  else wd[monIso] = dows;
+  // oude weken opruimen
+  const cutoff = fmtISO(addDays(mondayOf(new Date()), -7));
+  Object.keys(wd).forEach((k) => { if (k < cutoff) delete wd[k]; });
+  state.settings.weekDays = wd;
+  saveState();
+}
 
 /* Slots van de week rond `date`: [{ workout, date (ISO of null), status }]
    status: "done" | "planned" (vandaag of later) | "open" (nog te doen, geen vaste dag meer)
@@ -326,7 +362,7 @@ function weekPlan(date) {
   const todayIso = fmtISO(new Date());
   const sunIso = fmtISO(addDays(mon, 6));
   const seq = weekIndexFor(mon) === 0 ? ["A", "B", "A"] : ["B", "A", "B"];
-  const plannedDays = TRAINING_DAYS.map((dow) => fmtISO(addDays(mon, (dow + 6) % 7)));
+  const plannedDays = plannedDowsFor(monIso).map((dow) => fmtISO(addDays(mon, (dow + 6) % 7))).sort();
 
   // Dagen waarop getraind is (meerdere workouts op één dag tellen als één training)
   const doneDays = [...new Set(state.history
@@ -585,11 +621,11 @@ function renderHome() {
       label = "Rustdag";
     }
     strip += `
-      <div class="wd ${cls}${isToday ? " wd--today" : ""}"${style} aria-label="${dows[i]} ${d.getDate()}.: ${label}${isToday ? ", vandaag" : ""}">
+      <button class="wd ${cls}${isToday ? " wd--today" : ""}"${style} data-action="plan-day" data-date="${dIso}" aria-label="${dows[i]} ${d.getDate()}.: ${label}${isToday ? ", vandaag" : ""}">
         <span class="dow">${dows[i]}</span>
         <span class="dnum">${d.getDate()}</span>
         <span class="slot" aria-hidden="true">${slot}</span>
-      </div>`;
+      </button>`;
   }
 
   el("screen-home").innerHTML = `
@@ -603,7 +639,7 @@ function renderHome() {
 
     ${hero}
 
-    <h2 class="section-title">Deze week <small>3 trainingen, standaard ma · wo · vr</small></h2>
+    <h2 class="section-title">Deze week <small>tik op een dag om te plannen</small></h2>
     <div class="weekstrip">${strip}</div>
 
     <h2 class="section-title">Cijfers</h2>
@@ -834,7 +870,7 @@ function renderGuide() {
     <div class="guide-card mt-18">
       <h3>Zo werkt het plan</h3>
       <ul>
-        <li><strong>3× per week, standaard ma / wo / vr:</strong> 15 minuten, twee workouts om en om. Komt een andere dag beter uit? Train gewoon, dan schuift de rest van de week mee</li>
+        <li><strong>3× per week, op ${standardDows().slice().sort((a, b) => DOW_ORDER.indexOf(a) - DOW_ORDER.indexOf(b)).map((d) => DOW_SHORT[d]).join(" / ")}:</strong> 15 minuten, twee workouts om en om. Je vaste dagen stel je in bij Instellingen. Tik op het hoofdscherm op een dag om een training voor deze week te verzetten</li>
         <li><strong>Workout A (kracht):</strong> circuit ×3 van ${WORKOUT_A.exercises.map((e) => exFor(e.id).name).join(", ")}, daarna 90 s rust</li>
         <li><strong>Workout B (conditie):</strong> ${exFor("swing").name}s + ${exFor("thruster").name}s, als EMOM of intervallen</li>
         <li><strong>Rotatie van 2 weken:</strong> week 1 = A·B·A, week 2 = B·A·B. Zo doe je elke workout 3× in 2 weken</li>
@@ -900,6 +936,20 @@ function renderSettingsOverlay() {
             <div class="s-sub">Piepjes bij een nieuwe fase en bij het aftellen</div>
           </div>
           <button class="switch ${state.settings.sound ? "is-on" : ""}" data-action="set-sound" role="switch" aria-checked="${state.settings.sound}" aria-label="Geluid aan of uit"></button>
+        </div>
+        <div class="setting-row setting-row--stack">
+          <div class="grow">
+            <div class="s-title">Vaste trainingsdagen</div>
+            <div class="s-sub">${(ui.daysDraft || standardDows()).length < SESSIONS_PER_WEEK
+              ? `Kies nog ${SESSIONS_PER_WEEK - (ui.daysDraft || standardDows()).length} ${SESSIONS_PER_WEEK - (ui.daysDraft || standardDows()).length === 1 ? "dag" : "dagen"}`
+              : "Kies 3 dagen. Elke week begint met dit schema, op het hoofdscherm kun je per week schuiven"}</div>
+          </div>
+          <div class="day-pills">
+            ${DOW_ORDER.map((d) => {
+              const on = (ui.daysDraft || standardDows()).includes(d);
+              return `<button class="${on ? "is-active" : ""}" data-action="set-day" data-dow="${d}" aria-pressed="${on}">${DOW_SHORT[d]}</button>`;
+            }).join("")}
+          </div>
         </div>
         <div class="setting-row">
           <div class="grow">
@@ -989,6 +1039,8 @@ function closeOverlay() {
   ui.flowA = null;
   ui.flowB = null;
   ui.pendingEntry = null;
+  ui.daysDraft = null;
+  if (updateReady) setTimeout(reloadIfIdle, 300);
 }
 
 function ovHead(title, sub) {
@@ -1507,6 +1559,63 @@ function chooseWorkoutModal() {
   });
 }
 
+/* Tik op een dag in de weekbalk: training hierheen halen of verplaatsen */
+function dayName(iso) {
+  return parseISO(iso).toLocaleDateString("nl-NL", { weekday: "long" });
+}
+
+function planDayModal(iso) {
+  const todayIso = fmtISO(new Date());
+  const dateLabel = parseISO(iso).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+  const slots = weekPlan(parseISO(iso));
+  const here = slots.find((s) => s.date === iso);
+  const monIso = fmtISO(mondayOf(parseISO(iso)));
+  const changed = !!(state.settings.weekDays || {})[monIso];
+  const resetAct = changed
+    ? [{ label: "Terug naar vaste dagen", cls: "btn--ghost", fn: () => { setWeekDows(monIso, standardDows()); hideModal(); renderHome(); } }]
+    : [];
+  const cancel = { label: "Annuleren", cls: "btn--ghost", fn: hideModal };
+
+  if (iso < todayIso || (here && here.status === "done") || entriesOn(iso).length) {
+    showModal({ title: dateLabel, text: "Deze dag is al voorbij of je hebt al getraind. Die kun je niet meer verzetten.", actions: [...resetAct, cancel] });
+    return;
+  }
+
+  if (here) {
+    // Geplande dag: training naar een andere vrije dag van deze week schuiven
+    const taken = slots.map((s) => s.date).filter(Boolean);
+    const free = [];
+    for (let i = 0; i < 7; i++) {
+      const dIso = fmtISO(addDays(parseISO(monIso), i));
+      if (dIso >= todayIso && !taken.includes(dIso) && !entriesOn(dIso).length) free.push(dIso);
+    }
+    showModal({
+      title: dateLabel,
+      text: free.length
+        ? `Hier staat workout ${here.workout}. Naar welke dag wil je deze training verplaatsen?`
+        : `Hier staat workout ${here.workout}. Er is deze week geen vrije dag meer om naartoe te schuiven.`,
+      actions: [
+        ...free.map((f) => ({ label: "Naar " + dayName(f), cls: "btn--ghost", fn: () => { moveTraining(iso, f); hideModal(); renderHome(); } })),
+        ...resetAct, cancel,
+      ],
+    });
+    return;
+  }
+
+  // Rustdag: een geplande training hierheen halen
+  const movable = slots.filter((s) => s.status === "planned");
+  showModal({
+    title: dateLabel,
+    text: movable.length
+      ? "Dit is nu een rustdag. Welke training wil je naar deze dag halen?"
+      : "Je hebt deze week geen geplande trainingen meer om te verzetten.",
+    actions: [
+      ...movable.map((m) => ({ label: `${dayName(m.date)[0].toUpperCase() + dayName(m.date).slice(1)} hierheen`, cls: "btn--primary", fn: () => { moveTraining(m.date, iso); hideModal(); renderHome(); } })),
+      ...resetAct, cancel,
+    ],
+  });
+}
+
 /* ---------------- Events ---------------- */
 
 document.addEventListener("click", (ev) => {
@@ -1527,6 +1636,27 @@ document.addEventListener("click", (ev) => {
     case "choose-workout":
       chooseWorkoutModal();
       break;
+
+    case "plan-day":
+      planDayModal(t.dataset.date);
+      break;
+
+    case "set-day": {
+      const dow = Number(t.dataset.dow);
+      const cur = ui.daysDraft || standardDows().slice();
+      const next = cur.includes(dow) ? cur.filter((d) => d !== dow) : (cur.length < SESSIONS_PER_WEEK ? cur.concat(dow) : cur);
+      if (next.length === SESSIONS_PER_WEEK) {
+        state.settings.trainingDays = next.slice().sort();
+        ui.daysDraft = null;
+        saveState();
+        renderHome();
+        renderGuide();
+      } else {
+        ui.daysDraft = next;
+      }
+      renderSettingsOverlay();
+      break;
+    }
 
     case "ov-close":
       requestCloseOverlay();
@@ -1753,6 +1883,23 @@ renderProgress();
 renderGuide();
 switchTab("home");
 
+/* Updates direct tonen: zodra een nieuwe versie klaarstaat, laadt de app zichzelf
+   opnieuw. Nooit midden in een workout of met een open venster: dan wacht hij
+   tot het venster dicht is. Bij terugkeren naar de app wordt op updates gecontroleerd. */
+function reloadIfIdle() {
+  if (updateReady && el("overlay").hidden) location.reload();
+}
+
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("./sw.js").then((reg) => {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) return; // eerste installatie: de pagina is al actueel
+    updateReady = true;
+    reloadIfIdle();
+  });
 }

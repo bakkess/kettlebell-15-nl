@@ -1,6 +1,6 @@
 /* Kettlebell 15 — Service Worker (Cache-First für eigene Assets) */
 
-const CACHE = "kb15-nl-v6";
+const CACHE = "kb15-nl-v8";
 
 const ASSETS = [
   "./",
@@ -31,7 +31,10 @@ const ASSETS = [
 
 self.addEventListener("install", (ev) => {
   ev.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      // cache: "reload" → altijd de nieuwste bestanden van de server, niet uit de browsercache
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 
