@@ -11,13 +11,26 @@ const KBAudio = (() => {
   let ctx = null;
   let enabled = true;
 
+  /* iOS dempt Web Audio in de stille modus, tenzij de pagina zich als
+     mediaspeler aanmeldt ("playback", vanaf iOS 17). Keerzijde: muziek uit
+     andere apps pauzeert. Daarom terug naar "auto" als het geluid uit staat.
+     Browsers zonder audioSession (o.a. Android) slaan dit over. */
+  function setSession(type) {
+    try {
+      const s = navigator.audioSession;
+      if (s && s.type !== type) s.type = type;
+    } catch (_) { /* niet ondersteund, dan het standaardgedrag */ }
+  }
+
   function ensureCtx() {
+    setSession("playback");
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === "suspended") ctx.resume();
+    // iOS kent ook "interrupted" (na een telefoontje of andere media)
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     return ctx;
   }
 
@@ -38,7 +51,13 @@ const KBAudio = (() => {
   }
 
   return {
-    setEnabled(on) { enabled = !!on; },
+    setEnabled(on) {
+      enabled = !!on;
+      if (!enabled) {
+        if (ctx) ctx.suspend().catch(() => {});
+        setSession("auto");
+      }
+    },
     /* muss aus einer User-Geste heraus aufgerufen werden (Autoplay-Policy) */
     unlock() { if (enabled) ensureCtx(); },
     /* kurzer Tick — Countdown 3-2-1 */
