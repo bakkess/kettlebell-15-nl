@@ -272,6 +272,9 @@ strong { font-weight: 700; color: var(--paint); }
 .wd--today .dow { color: var(--paint); }
 .wd .slot { height: 18px; display: grid; place-items: center; font: 800 15px/1 var(--cond); color: var(--paint); }
 .wd--rest .slot { color: var(--text-3); font-weight: 600; }
+/* Gepland maar niet gedaan: blijft zichtbaar, doorgestreept in de waarschuwingskleur */
+.wd--missed { border-top-color: var(--danger); }
+.wd--missed .slot { color: var(--danger); text-decoration: line-through; }
 .wd .slot svg { width: 16px; height: 16px; }
 
 /* Kennzahlen als liniierte Zeile statt Kacheln */

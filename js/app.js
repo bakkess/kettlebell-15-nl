@@ -355,7 +355,7 @@ function setWeekDows(monIso, dows) {
 
 /* Slots van de week rond `date`: [{ workout, date (ISO of null), status }]
    status: "done" | "planned" (vandaag of later) | "open" (nog te doen, geen vaste dag meer)
-           | "missed" (week voorbij, niet gedaan) */
+           | "missed" (geplande dag voorbij zonder training; in een voorbije week zonder datum) */
 function weekPlan(date) {
   const mon = mondayOf(date);
   const monIso = fmtISO(mon);
@@ -379,14 +379,15 @@ function weekPlan(date) {
     for (let i = k; i < SESSIONS_PER_WEEK; i++) slots.push({ workout: seq[i], date: null, status: "missed" });
     return slots;
   }
-  // Open trainingen gaan in volgorde naar de geplande dagen vanaf vandaag, ná de laatste training.
+  // Open trainingen gaan in volgorde naar de geplande dagen ná de laatste training.
   // Zijn er meer dagen dan open trainingen, dan vervallen de vroegste (zo vervangt di de wo).
-  // Past het niet meer (bijv. maandag gemist), dan blijft de laatste "open" zonder vaste dag.
+  // Een geplande dag die voorbij is zonder training blijft zichtbaar als "missed",
+  // zodat je hem kunt inhalen of verplaatsen. Past het niet meer, dan blijft hij "open".
   const pending = SESSIONS_PER_WEEK - k;
-  const upcoming = plannedDays.filter((d) => d >= todayIso && d > lastDone).slice(-pending);
+  const upcoming = plannedDays.filter((d) => d > lastDone).slice(-pending);
   for (let i = k; i < SESSIONS_PER_WEEK; i++) {
     const d = upcoming.shift();
-    slots.push({ workout: seq[i], date: d || null, status: d ? "planned" : "open" });
+    slots.push({ workout: seq[i], date: d || null, status: !d ? "open" : d < todayIso ? "missed" : "planned" });
   }
   return slots;
 }
@@ -427,7 +428,7 @@ function calcStreak() {
     const slots = weekPlan(addDays(today, -7 * wk)).slice().reverse();
     for (const s of slots) {
       if (s.status === "done") streak++;
-      else if (s.status === "missed") return streak;
+      else if (s.status === "missed" && wk > 0) return streak; // deze week kun je nog inhalen
     }
   }
   return streak;
@@ -537,7 +538,18 @@ function renderHome() {
   const title = (t) => `<h1 class="today-title${t.length > 8 ? " today-title--long" : ""}">${t}</h1>`;
 
   let hero;
-  if (todays && doneToday.length === 0) {
+  const missed = doneToday.length === 0 ? weekPlan(today).find((s) => s.status === "missed") : null;
+  if (missed) {
+    // Een geplande training is niet gedaan: vandaag inhalen, de rest schuift mee
+    const mDay = parseISO(missed.date).toLocaleDateString("nl-NL", { weekday: "long" });
+    hero = `
+      <section class="today" aria-label="Gemiste training inhalen">
+        ${title("Inhalen")}
+        <p class="today-meta">Op ${mDay} stond <strong>workout ${missed.workout}</strong> gepland, maar die is niet gedaan. Doe hem vandaag, dan schuift de rest van de week mee.</p>
+        <button class="btn btn--primary" data-action="start-workout" data-w="${missed.workout}">${ICONS.play} Workout ${missed.workout} vandaag doen</button>
+        <button class="btn-link" data-action="choose-workout">Liever een andere workout kiezen</button>
+      </section>`;
+  } else if (todays && doneToday.length === 0) {
     const isA = todays === "A";
     const w = lastWeights(todays) || {};
     const rows = isA
@@ -608,6 +620,10 @@ function renderHome() {
       slot = ICONS.check;
       style = top ? ` style="--bar:${kgColor(top)}"` : ` style="--bar:var(--paint)"`;
       label = `gedaan${top ? ", tot " + top + " kg" : ""}`;
+    } else if (w && dIso < iso) {
+      cls = "wd--missed";
+      slot = w;
+      label = `Workout ${w} gepland, niet gedaan`;
     } else if (w) {
       // Vorschau: schwerstes Gewicht aus dem letzten Workout dieses Typs
       const planned = maxWeight({ weights: lastWeights(w) }) || DEFAULT_WEIGHT;
@@ -1576,7 +1592,7 @@ function planDayModal(iso) {
     : [];
   const cancel = { label: "Annuleren", cls: "btn--ghost", fn: hideModal };
 
-  if (iso < todayIso || (here && here.status === "done") || entriesOn(iso).length) {
+  if ((iso < todayIso && !(here && here.status === "missed")) || (here && here.status === "done") || entriesOn(iso).length) {
     showModal({ title: dateLabel, text: "Deze dag is al voorbij of je hebt al getraind. Die kun je niet meer verzetten.", actions: [...resetAct, cancel] });
     return;
   }
@@ -1591,9 +1607,11 @@ function planDayModal(iso) {
     }
     showModal({
       title: dateLabel,
-      text: free.length
-        ? `Hier staat workout ${here.workout}. Naar welke dag wil je deze training verplaatsen?`
-        : `Hier staat workout ${here.workout}. Er is deze week geen vrije dag meer om naartoe te schuiven.`,
+      text: (here.status === "missed"
+        ? `Workout ${here.workout} stond hier gepland, maar is niet gedaan. `
+        : `Hier staat workout ${here.workout}. `) + (free.length
+        ? "Naar welke dag wil je deze training verplaatsen?"
+        : "Er is deze week geen vrije dag meer om naartoe te schuiven."),
       actions: [
         ...free.map((f) => ({ label: "Naar " + dayName(f), cls: "btn--ghost", fn: () => { moveTraining(iso, f); hideModal(); renderHome(); } })),
         ...resetAct, cancel,
@@ -1603,14 +1621,14 @@ function planDayModal(iso) {
   }
 
   // Rustdag: een geplande training hierheen halen
-  const movable = slots.filter((s) => s.status === "planned");
+  const movable = slots.filter((s) => s.status === "planned" || s.status === "missed");
   showModal({
     title: dateLabel,
     text: movable.length
       ? "Dit is nu een rustdag. Welke training wil je naar deze dag halen?"
       : "Je hebt deze week geen geplande trainingen meer om te verzetten.",
     actions: [
-      ...movable.map((m) => ({ label: `${dayName(m.date)[0].toUpperCase() + dayName(m.date).slice(1)} hierheen`, cls: "btn--primary", fn: () => { moveTraining(m.date, iso); hideModal(); renderHome(); } })),
+      ...movable.map((m) => ({ label: `${dayName(m.date)[0].toUpperCase() + dayName(m.date).slice(1)}${m.status === "missed" ? " (niet gedaan)" : ""} hierheen`, cls: "btn--primary", fn: () => { moveTraining(m.date, iso); hideModal(); renderHome(); } })),
       ...resetAct, cancel,
     ],
   });
