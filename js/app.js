@@ -182,7 +182,7 @@ const ICONS = {
 const STORE_KEY = "kb15";
 
 let state = {
-  settings: { bells: 2, sound: true, cycleStart: null },
+  settings: { bells: 2, sound: true, cycleStart: null, theme: "system" },
   history: [],
 };
 
@@ -213,6 +213,15 @@ function loadState() {
     saveState();
   }
   KBAudio.setEnabled(state.settings.sound);
+}
+
+/* Thema toepassen: "system" volgt de instelling van de telefoon */
+function applyTheme() {
+  const t = state.settings.theme || "system";
+  const light = t === "light" || (t === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = light ? "#F3F3F0" : "#2A2B2D";
 }
 
 function saveState() {
@@ -944,6 +953,18 @@ function renderSettingsOverlay() {
           <div class="seg-control">
             <button class="${state.settings.bells === 1 ? "is-active" : ""}" data-action="set-bells" data-n="1" aria-pressed="${state.settings.bells === 1}">1</button>
             <button class="${state.settings.bells === 2 ? "is-active" : ""}" data-action="set-bells" data-n="2" aria-pressed="${state.settings.bells === 2}">2</button>
+          </div>
+        </div>
+        <div class="setting-row setting-row--stack">
+          <div class="grow">
+            <div class="s-title">Weergave</div>
+            <div class="s-sub">Licht, donker of gelijk aan je telefoon</div>
+          </div>
+          <div class="seg-control seg-control--3" role="group" aria-label="Weergave">
+            ${[["system", "Systeem"], ["light", "Licht"], ["dark", "Donker"]].map(([k, l]) => {
+              const on = (state.settings.theme || "system") === k;
+              return `<button class="${on ? "is-active" : ""}" data-action="set-theme" data-theme="${k}" aria-pressed="${on}">${l}</button>`;
+            }).join("")}
           </div>
         </div>
         <div class="setting-row">
@@ -1928,6 +1949,12 @@ document.addEventListener("click", (ev) => {
       renderSettingsOverlay();
       renderHome(); // Hero nennt Übungsnamen — sichtbaren Screen hinterm Overlay aktualisieren
       break;
+    case "set-theme":
+      state.settings.theme = t.dataset.theme;
+      saveState();
+      applyTheme();
+      renderSettingsOverlay();
+      break;
     case "set-sound":
       state.settings.sound = !state.settings.sound;
       KBAudio.setEnabled(state.settings.sound);
@@ -2040,6 +2067,10 @@ loadState();
 renderHome();
 renderProgress();
 renderGuide();
+applyTheme();
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+  if ((state.settings.theme || "system") === "system") applyTheme();
+});
 switchTab("home");
 initTabSwipe();
 

@@ -30,6 +30,9 @@
   --idle: #4A4B4F;
   --danger: #FF8A7A;
   --ink: #161616;
+  --paint-hover: #FFFFFF;
+  --backdrop: rgba(16, 16, 17, 0.72);
+  color-scheme: dark;
   --radius: 6px;
   --tabbar-h: 58px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -37,6 +40,28 @@
   --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
   --cond: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
 }
+
+/* Lichte modus: dezelfde opbouw, omgekeerde tinten. "paint" is de inkt,
+   "iron" de grond. Gekozen in Instellingen (systeem, licht of donker). */
+:root[data-theme="light"] {
+  --iron: #F3F3F0;
+  --plate: #FFFFFF;
+  --plate-2: #E9E9E5;
+  --sunk: #E4E4DF;
+  --line: rgba(28, 29, 31, 0.12);
+  --line-strong: rgba(28, 29, 31, 0.34);
+  --paint: #1C1D1F;
+  --text-2: #45464A;
+  --text-3: #626360;
+  --idle: #C6C7C2;
+  --danger: #C0321D;
+  --paint-hover: #000000;
+  --backdrop: rgba(28, 29, 31, 0.4);
+  color-scheme: light;
+}
+:root[data-theme="light"] .switch:not(.is-on)::after { background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+:root[data-theme="light"] .modal,
+:root[data-theme="light"] .overlay--sheet { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18); }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -329,9 +354,9 @@ strong { font-weight: 700; color: var(--paint); }
 .btn:disabled { opacity: 0.35; cursor: default; transform: none; }
 
 .btn--primary { background: var(--paint); color: var(--iron); }
-.btn--primary:hover:not(:disabled) { background: #FFFFFF; }
+.btn--primary:hover:not(:disabled) { background: var(--paint-hover); }
 .btn--ghost { background: transparent; color: var(--paint); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
-.btn--ghost:hover { background: rgba(244, 244, 242, 0.06); }
+.btn--ghost:hover { background: color-mix(in srgb, var(--paint) 6%, transparent); }
 .btn--danger-ghost { background: transparent; color: var(--danger); min-height: 48px; font-size: 18px; }
 .btn--small { width: auto; min-height: 44px; padding: 0 16px; font-size: 16px; letter-spacing: 0.04em; }
 
@@ -776,6 +801,8 @@ strong { font-weight: 700; color: var(--paint); }
   color: var(--text-2);
 }
 .seg-control button.is-active { background: var(--paint); color: var(--iron); }
+.seg-control--3 { grid-template-columns: repeat(3, 1fr); width: 100%; }
+.seg-control--3 button { font-size: 16px; text-transform: uppercase; letter-spacing: 0.04em; }
 
 /* Modus-Auswahl (Workout B) */
 .mode-card {
@@ -856,7 +883,7 @@ strong { font-weight: 700; color: var(--paint); }
   position: absolute;
   inset: 0;
   z-index: 50;
-  background: rgba(16, 16, 17, 0.72);
+  background: var(--backdrop);
   display: grid;
   place-items: center;
   padding: 24px;
