@@ -15,6 +15,17 @@
   <meta name="apple-mobile-web-app-title" content="Kettlebell 15">
   <link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    /* Thema direct kiezen, vóór het tekenen: geen witte of zwarte flits */
+    (function () {
+      var t = "system";
+      try { t = (JSON.parse(localStorage.getItem("kb15")) || {}).settings.theme || "system"; } catch (e) {}
+      var light = t === "light" || (t === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+      document.querySelector('meta[name="theme-color"]').content = light ? "#F3F3F0" : "#2A2B2D";
+      if (light) document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = "default";
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -26,6 +37,7 @@
     </main>
 
     <nav class="tabbar" aria-label="Hoofdmenu">
+      <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
       <button class="tab is-active" data-action="tab" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
         <span>Vandaag</span>
@@ -40,6 +52,7 @@
       </button>
     </nav>
 
+    <div id="shade" class="shade" data-action="ov-close" hidden></div>
     <div id="overlay" class="overlay" hidden></div>
     <div id="modal" class="modal-layer" hidden></div>
   </div>

@@ -30,6 +30,9 @@
   --idle: #4A4B4F;
   --danger: #FF8A7A;
   --ink: #161616;
+  --paint-hover: #FFFFFF;
+  --backdrop: rgba(16, 16, 17, 0.72);
+  color-scheme: dark;
   --radius: 6px;
   --tabbar-h: 58px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -37,6 +40,28 @@
   --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
   --cond: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
 }
+
+/* Lichte modus: dezelfde opbouw, omgekeerde tinten. "paint" is de inkt,
+   "iron" de grond. Gekozen in Instellingen (systeem, licht of donker). */
+:root[data-theme="light"] {
+  --iron: #F3F3F0;
+  --plate: #FFFFFF;
+  --plate-2: #E9E9E5;
+  --sunk: #E4E4DF;
+  --line: rgba(28, 29, 31, 0.12);
+  --line-strong: rgba(28, 29, 31, 0.34);
+  --paint: #1C1D1F;
+  --text-2: #45464A;
+  --text-3: #626360;
+  --idle: #C6C7C2;
+  --danger: #C0321D;
+  --paint-hover: #000000;
+  --backdrop: rgba(28, 29, 31, 0.4);
+  color-scheme: light;
+}
+:root[data-theme="light"] .switch:not(.is-on)::after { background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+:root[data-theme="light"] .modal,
+:root[data-theme="light"] .overlay--sheet { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18); }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -120,12 +145,31 @@ strong { font-weight: 700; color: var(--paint); }
 }
 .main::-webkit-scrollbar { display: none; }
 
+.main { position: relative; overflow-x: hidden; touch-action: pan-y; }
 .screen {
   display: none;
   padding: 0 20px calc(var(--tabbar-h) + var(--sab) + 24px);
-  animation: settle var(--dur) var(--ease);
 }
 .screen.is-active { display: block; }
+/* Het vorige tabblad blijft even zichtbaar terwijl het wegschuift */
+.screen.is-leaving { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
+
+/* Bij binnenkomen bouwen weekbalk, cijfers en lijsten zich kort op */
+.screen.is-entering .wd,
+.screen.is-entering .statline > div,
+.screen.is-entering .guide-card,
+.screen.is-entering .history-item {
+  animation: pop-in 0.5s cubic-bezier(0.3, 1.25, 0.4, 1) backwards;
+}
+.screen.is-entering .wd:nth-child(2), .screen.is-entering .statline > div:nth-child(2), .screen.is-entering .guide-card:nth-child(2) { animation-delay: 35ms; }
+.screen.is-entering .wd:nth-child(3), .screen.is-entering .statline > div:nth-child(3), .screen.is-entering .guide-card:nth-child(3) { animation-delay: 70ms; }
+.screen.is-entering .wd:nth-child(4), .screen.is-entering .guide-card:nth-child(4) { animation-delay: 105ms; }
+.screen.is-entering .wd:nth-child(5), .screen.is-entering .guide-card:nth-child(5) { animation-delay: 140ms; }
+.screen.is-entering .wd:nth-child(6), .screen.is-entering .guide-card:nth-child(6) { animation-delay: 175ms; }
+.screen.is-entering .wd:nth-child(7), .screen.is-entering .guide-card:nth-child(7) { animation-delay: 210ms; }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
 
 @keyframes settle {
   from { opacity: 0.4; transform: translateY(4px); }
@@ -304,15 +348,15 @@ strong { font-weight: 700; color: var(--paint); }
   font: 800 21px/1 var(--cond);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  transition: transform 0.08s ease, background-color 0.15s ease;
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.4, 1), background-color 0.15s ease;
 }
-.btn:active { transform: scale(0.985); }
+.btn:active { transform: scale(0.96); transition-duration: 0.08s; }
 .btn:disabled { opacity: 0.35; cursor: default; transform: none; }
 
 .btn--primary { background: var(--paint); color: var(--iron); }
-.btn--primary:hover:not(:disabled) { background: #FFFFFF; }
+.btn--primary:hover:not(:disabled) { background: var(--paint-hover); }
 .btn--ghost { background: transparent; color: var(--paint); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
-.btn--ghost:hover { background: rgba(244, 244, 242, 0.06); }
+.btn--ghost:hover { background: color-mix(in srgb, var(--paint) 6%, transparent); }
 .btn--danger-ghost { background: transparent; color: var(--danger); min-height: 48px; font-size: 18px; }
 .btn--small { width: auto; min-height: 44px; padding: 0 16px; font-size: 16px; letter-spacing: 0.04em; }
 
@@ -344,6 +388,8 @@ strong { font-weight: 700; color: var(--paint); }
   color: var(--text-2);
 }
 .icon-btn:hover { color: var(--paint); }
+.icon-btn, .wd { transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.4, 1); }
+.icon-btn:active, .wd:active { transform: scale(0.92); transition-duration: 0.08s; }
 .icon-btn svg { width: 20px; height: 20px; }
 
 
@@ -377,6 +423,43 @@ strong { font-weight: 700; color: var(--paint); }
   animation: rise var(--dur) var(--ease);
 }
 .overlay[hidden] { display: none; }
+.overlay.is-closing { animation: sink 0.3s cubic-bezier(0.4, 0, 0.8, 0.6) forwards; pointer-events: none; }
+@keyframes sink { to { opacity: 0.6; transform: translateY(40px); } }
+
+/* Instellingen: paneel dat van onderen omhoog schuift, zoals op iOS */
+.overlay--sheet {
+  top: calc(var(--sat) + 44px);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+  animation: sheet-up 0.55s cubic-bezier(0.3, 1.15, 0.4, 1);
+}
+.overlay--sheet .ov-head { touch-action: none; padding-top: 18px; position: relative; cursor: grab; }
+.overlay--sheet .ov-head::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 3px;
+  background: var(--idle);
+}
+.overlay--sheet.is-closing { animation: sheet-down 0.3s cubic-bezier(0.4, 0, 0.8, 0.6) forwards; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  background: rgba(0, 0, 0, 0.5);
+  animation: fade-in 0.3s ease;
+}
+.shade[hidden] { display: none; }
+.shade.is-closing { animation: fade-out 0.3s ease forwards; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
 
 @keyframes rise {
   from { opacity: 0.5; transform: translateY(24px); }
@@ -718,6 +801,8 @@ strong { font-weight: 700; color: var(--paint); }
   color: var(--text-2);
 }
 .seg-control button.is-active { background: var(--paint); color: var(--iron); }
+.seg-control--3 { grid-template-columns: repeat(3, 1fr); width: 100%; }
+.seg-control--3 button { font-size: 16px; text-transform: uppercase; letter-spacing: 0.04em; }
 
 /* Modus-Auswahl (Workout B) */
 .mode-card {
@@ -775,9 +860,22 @@ strong { font-weight: 700; color: var(--paint); }
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.tab svg { width: 22px; height: 22px; }
+.tab svg { width: 22px; height: 22px; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.4, 1); }
+.tab:active svg { transform: scale(0.85); transition-duration: 0.08s; }
+.tab { transition: color 0.25s ease; }
+/* Streepje boven het actieve tabblad veert mee */
+.tab-ind {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  background: var(--paint);
+  transition: transform 0.55s cubic-bezier(0.3, 1.25, 0.4, 1);
+  pointer-events: none;
+}
 .tab:hover { color: var(--text-2); }
-.tab.is-active { color: var(--paint); box-shadow: inset 0 3px 0 var(--paint); }
+.tab.is-active { color: var(--paint); }
 
 /* ---------- Modal ---------- */
 
@@ -785,11 +883,11 @@ strong { font-weight: 700; color: var(--paint); }
   position: absolute;
   inset: 0;
   z-index: 50;
-  background: rgba(16, 16, 17, 0.72);
+  background: var(--backdrop);
   display: grid;
   place-items: center;
   padding: 24px;
-  animation: settle 0.2s var(--ease);
+  animation: fade-in 0.2s ease;
 }
 .modal-layer[hidden] { display: none; }
 
@@ -799,7 +897,9 @@ strong { font-weight: 700; color: var(--paint); }
   border-radius: 8px;
   padding: 22px 18px 18px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  animation: modal-pop 0.45s cubic-bezier(0.3, 1.4, 0.4, 1);
 }
+@keyframes modal-pop { from { opacity: 0; transform: scale(0.9); } }
 .modal h3 { margin: 0 0 8px; font: 800 26px/1.05 var(--cond); text-transform: uppercase; }
 .modal p { margin: 0 0 18px; font-size: 16px; color: var(--text-2); }
 .modal .m-actions { display: flex; flex-direction: column; gap: 8px; }

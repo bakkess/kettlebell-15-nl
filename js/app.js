@@ -182,7 +182,7 @@ const ICONS = {
 const STORE_KEY = "kb15";
 
 let state = {
-  settings: { bells: 2, sound: true, cycleStart: null },
+  settings: { bells: 2, sound: true, cycleStart: null, theme: "system" },
   history: [],
 };
 
@@ -213,6 +213,15 @@ function loadState() {
     saveState();
   }
   KBAudio.setEnabled(state.settings.sound);
+}
+
+/* Thema toepassen: "system" volgt de instelling van de telefoon */
+function applyTheme() {
+  const t = state.settings.theme || "system";
+  const light = t === "light" || (t === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = light ? "#F3F3F0" : "#2A2B2D";
 }
 
 function saveState() {
@@ -946,6 +955,18 @@ function renderSettingsOverlay() {
             <button class="${state.settings.bells === 2 ? "is-active" : ""}" data-action="set-bells" data-n="2" aria-pressed="${state.settings.bells === 2}">2</button>
           </div>
         </div>
+        <div class="setting-row setting-row--stack">
+          <div class="grow">
+            <div class="s-title">Weergave</div>
+            <div class="s-sub">Licht, donker of gelijk aan je telefoon</div>
+          </div>
+          <div class="seg-control seg-control--3" role="group" aria-label="Weergave">
+            ${[["system", "Systeem"], ["light", "Licht"], ["dark", "Donker"]].map(([k, l]) => {
+              const on = (state.settings.theme || "system") === k;
+              return `<button class="${on ? "is-active" : ""}" data-action="set-theme" data-theme="${k}" aria-pressed="${on}">${l}</button>`;
+            }).join("")}
+          </div>
+        </div>
         <div class="setting-row">
           <div class="grow">
             <div class="s-title">Geluid</div>
@@ -999,7 +1020,41 @@ function renderSettingsOverlay() {
       <p class="foot">Alle gegevens blijven op je eigen toestel.</p>
       <p class="foot" style="opacity:.5;font-size:11px">${viewportLine()}</p>
     </div>
-  `, { keepScroll: true });
+  `, { keepScroll: true, sheet: true });
+  initSheetDrag();
+}
+
+/* Paneel omlaag vegen om te sluiten (aan de kop of het greepje) */
+function initSheetDrag() {
+  const ov = el("overlay");
+  const head = ov.querySelector(".ov-head");
+  if (!head || head._drag) return;
+  head._drag = true;
+  let sy = null, d = 0;
+  head.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    sy = e.clientY; d = 0;
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener("pointermove", (e) => {
+    if (sy === null) return;
+    d = Math.max(0, e.clientY - sy);
+    ov.style.transition = "none";
+    ov.style.transform = `translateY(${d}px)`;
+  });
+  const end = () => {
+    if (sy === null) return;
+    sy = null;
+    ov.style.transition = "";
+    if (d > 90) { ov.style.transform = ""; requestCloseOverlay(); }
+    else if (d) {
+      const from = ov.style.transform;
+      ov.style.transform = "";
+      if (!reducedMotion()) ov.animate([{ transform: from }, { transform: "none" }], { duration: 420, easing: SPRING });
+    }
+  };
+  head.addEventListener("pointerup", end);
+  head.addEventListener("pointercancel", end);
 }
 
 /* Kleine regel met schermmaten, handig om weergaveproblemen op te lossen */
@@ -1010,15 +1065,101 @@ function viewportLine() {
 
 /* ---------------- Tabs ---------------- */
 
+const TABS = ["home", "progress", "guide"];
+const SPRING = "cubic-bezier(0.3, 1.25, 0.4, 1)"; // veer: schiet net iets door, zoals iOS
+
+/* Tabwissel zoals een iOS-app: het nieuwe tabblad schuift in vanaf de kant
+   waar het in de tabbalk staat, het oude schuift weg naar de andere kant. */
 function switchTab(tab) {
+  const prev = ui.tab;
+  const from = el("screen-" + prev);
+  const to = el("screen-" + tab);
+  const dir = TABS.indexOf(tab) - TABS.indexOf(prev);
+  const main = el("main");
+  const animate = dir !== 0 && from && from.classList.contains("is-active") && !reducedMotion();
+
+  if (animate) {
+    // Oude scherm blijft even staan op zijn huidige scrollplek en schuift weg
+    from.style.top = -main.scrollTop + "px";
+    from.classList.add("is-leaving");
+    const out = from.animate(
+      [{ transform: "none", opacity: 1 }, { transform: `translateX(${dir > 0 ? -22 : 22}%)`, opacity: 0 }],
+      { duration: 260, easing: "cubic-bezier(0.4, 0, 0.6, 1)" }
+    );
+    out.onfinish = out.oncancel = () => { from.classList.remove("is-leaving"); from.style.top = ""; };
+  }
+
   ui.tab = tab;
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === tab));
+  document.querySelectorAll(".tab").forEach((t) => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle("is-active", on);
+    if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+  });
+  el("tab-ind").style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("is-active"));
-  el("screen-" + tab).classList.add("is-active");
+  to.classList.add("is-active");
   if (tab === "home") renderHome();
   if (tab === "progress") renderProgress();
   if (tab === "guide") renderGuide();
-  el("main").scrollTop = 0;
+  main.scrollTop = 0;
+
+  if (animate) {
+    to.animate(
+      [{ transform: `translateX(${dir > 0 ? 30 : -30}%)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 520, easing: SPRING }
+    );
+    // Inhoud bouwt zich kort op (alleen bij binnenkomen, niet bij elke verversing)
+    to.classList.remove("is-entering");
+    void to.offsetWidth;
+    to.classList.add("is-entering");
+    clearTimeout(to._enterT);
+    to._enterT = setTimeout(() => to.classList.remove("is-entering"), 900);
+  }
+}
+
+/* Vegen naar links of rechts wisselt van tabblad */
+function initTabSwipe() {
+  const main = el("main");
+  let sx = null, sy = 0, dx = 0, locked = false;
+  main.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || e.target.closest("input, textarea, select, .no-swipe")) return;
+    sx = e.clientX; sy = e.clientY; dx = 0; locked = false;
+  });
+  main.addEventListener("pointermove", (e) => {
+    if (sx === null) return;
+    const d = e.clientX - sx;
+    if (!locked) {
+      if (Math.abs(d) < 10 && Math.abs(e.clientY - sy) < 10) return;
+      if (Math.abs(e.clientY - sy) > Math.abs(d)) { sx = null; return; } // gewoon scrollen
+      locked = true;
+    }
+    dx = d;
+    const i = TABS.indexOf(ui.tab);
+    const edge = (i === 0 && d > 0) || (i === TABS.length - 1 && d < 0);
+    if (!reducedMotion()) el("screen-" + ui.tab).style.transform = `translateX(${d * (edge ? 0.2 : 0.5)}px)`;
+  });
+  const end = () => {
+    if (sx === null) return;
+    sx = null;
+    const scr = el("screen-" + ui.tab);
+    const i = TABS.indexOf(ui.tab);
+    const next = dx < -60 ? i + 1 : dx > 60 ? i - 1 : i;
+    if (locked) ui.swipedAt = performance.now();
+    if (next !== i && next >= 0 && next < TABS.length) {
+      scr.style.transform = "";
+      switchTab(TABS[next]);
+    } else if (dx) {
+      const back = scr.animate([{ transform: scr.style.transform }, { transform: "none" }], { duration: 420, easing: SPRING });
+      scr.style.transform = "";
+      back.onfinish = null;
+    }
+  };
+  main.addEventListener("pointerup", end);
+  main.addEventListener("pointercancel", end);
+  // Na een veeg geen tik op wat toevallig onder je vinger ligt
+  main.addEventListener("click", (e) => {
+    if (performance.now() - (ui.swipedAt || 0) < 350) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
 }
 
 /* ---------------- Overlay-Grundgerüst ---------------- */
@@ -1027,6 +1168,12 @@ function switchTab(tab) {
    Screens (z. B. Umschalter in Einstellungen/B-Auswahl). Neue Screens starten oben. */
 function openOverlay(html, opts) {
   const ov = el("overlay");
+  clearTimeout(ui.closeT);
+  ov.classList.remove("is-closing");
+  const sheet = !!(opts && opts.sheet);
+  ov.classList.toggle("overlay--sheet", sheet);
+  el("shade").hidden = !sheet;
+  el("shade").classList.remove("is-closing");
   const prevBody = (opts && opts.keepScroll && !ov.hidden) ? ov.querySelector(".ov-body") : null;
   const scroll = prevBody ? prevBody.scrollTop : 0;
   ov.innerHTML = html;
@@ -1050,13 +1197,28 @@ function closeOverlay() {
   KBWake.off();
   stopElapsedTicker();
   const ov = el("overlay");
-  ov.hidden = true;
-  ov.innerHTML = "";
+  const shade = el("shade");
+  const finish = () => {
+    ov.hidden = true;
+    ov.innerHTML = "";
+    ov.classList.remove("is-closing", "overlay--sheet");
+    ov.style.transform = "";
+    shade.hidden = true;
+    shade.classList.remove("is-closing");
+  };
+  if (ov.hidden || reducedMotion()) finish();
+  else {
+    // Eerst wegschuiven, dan pas verbergen
+    ov.classList.add("is-closing");
+    shade.classList.add("is-closing");
+    clearTimeout(ui.closeT);
+    ui.closeT = setTimeout(finish, 300);
+  }
   ui.flowA = null;
   ui.flowB = null;
   ui.pendingEntry = null;
   ui.daysDraft = null;
-  if (updateReady) setTimeout(reloadIfIdle, 300);
+  if (updateReady) setTimeout(reloadIfIdle, 450);
 }
 
 function ovHead(title, sub) {
@@ -1787,6 +1949,12 @@ document.addEventListener("click", (ev) => {
       renderSettingsOverlay();
       renderHome(); // Hero nennt Übungsnamen — sichtbaren Screen hinterm Overlay aktualisieren
       break;
+    case "set-theme":
+      state.settings.theme = t.dataset.theme;
+      saveState();
+      applyTheme();
+      renderSettingsOverlay();
+      break;
     case "set-sound":
       state.settings.sound = !state.settings.sound;
       KBAudio.setEnabled(state.settings.sound);
@@ -1899,7 +2067,12 @@ loadState();
 renderHome();
 renderProgress();
 renderGuide();
+applyTheme();
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+  if ((state.settings.theme || "system") === "system") applyTheme();
+});
 switchTab("home");
+initTabSwipe();
 
 /* Updates direct tonen: zodra een nieuwe versie klaarstaat, laadt de app zichzelf
    opnieuw. Nooit midden in een workout of met een open venster: dan wacht hij
